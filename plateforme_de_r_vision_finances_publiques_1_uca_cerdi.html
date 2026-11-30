@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finances Publiques 1 — Master 1 Économie (UCA / CERDI)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- KaTeX pour le rendu mathématique -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#172033',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Personnalisation des curseurs (sliders) */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+      border: 2px solid #ffffff;
+      transition: transform 0.1s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .svg-grid-line {
+      stroke: #e2e8f0;
+      stroke-width: 1;
+    }
+    .svg-axis {
+      stroke: #334155;
+      stroke-width: 2;
+    }
+    .tab-active {
+      background-color: #eef2ff;
+      color: #4338ca;
+      border-right: 3px solid #4f46e5;
+      font-weight: 600;
+    }
+    .katex { font-size: 1.04em; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- En-tête mobile -->
+  <header class="lg:hidden sticky top-0 z-40 bg-navy-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-sm">FP1</div>
+      <div>
+        <div class="font-bold text-sm leading-tight">Finances Publiques 1</div>
+        <div class="text-[11px] text-slate-400">M1 Économie • UCA / CERDI</div>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 focus:outline-none">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </header>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar de navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-72 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between">
+      <div>
+        <!-- Branding Académique -->
+        <div class="p-5 bg-navy-900 text-white">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-bold">
+              UCA
+            </div>
+            <div>
+              <h1 class="font-bold text-base tracking-tight">Finances Publiques 1</h1>
+              <p class="text-xs text-slate-400">Master 1 • CERDI (É. Caldeira)</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
+            <span>Progression révision</span>
+            <span id="sidebar-progress-text" class="font-mono font-semibold text-emerald-400">0%</span>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 mt-1.5 overflow-hidden">
+            <div id="sidebar-progress-bar" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Menu des sections -->
+        <nav class="py-3 space-y-0.5" id="nav-menu">
+          <button data-tab="overview" class="nav-btn tab-active w-full text-left px-5 py-3 flex items-center gap-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+            <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">0</span>
+            <div>
+              <div class="leading-tight">Vue d'ensemble & Stratégie</div>
+              <div class="text-[11px] text-slate-400 font-normal">Consignes & Checklist</div>
+            </div>
+          </button>
+
+          <button data-tab="theme1" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+            <span class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">1</span>
+            <div>
+              <div class="leading-tight">L'Incidence Fiscale</div>
+              <div class="text-[11px] text-slate-400 font-normal">Élasticités, Coin & Douanes</div>
+            </div>
+          </button>
+
+          <button data-tab="theme2" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+            <span class="w-6 h-6 rounded-md bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold">2</span>
+            <div>
+              <div class="leading-tight">Perte Sociale & Ramsey</div>
+              <div class="text-[11px] text-slate-400 font-normal">Harberger, $t^2$ & Démo</div>
+            </div>
+          </button>
+
+          <button data-tab="theme3" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+            <span class="w-6 h-6 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">3</span>
+            <div>
+              <div class="leading-tight">La Courbe de Laffer</div>
+              <div class="text-[11px] text-slate-400 font-normal">Effet taux/assiette & $t^*$</div>
+            </div>
+          </button>
+
+          <button data-tab="theme4" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+            <span class="w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">4</span>
+            <div>
+              <div class="leading-tight">Fiscalité Corrective</div>
+              <div class="text-[11px] text-slate-400 font-normal">Externalités & Pigou</div>
+            </div>
+          </button>
+
+          <div class="pt-3 mt-3 border-t border-slate-100">
+            <button data-tab="exam" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+              <span class="w-6 h-6 rounded-md bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold">★</span>
+              <div>
+                <div class="leading-tight font-medium">Examen Blanc & Quiz</div>
+                <div class="text-[11px] text-slate-400 font-normal">Sujet 1h + 10 questions pièges</div>
+              </div>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Mini Chronomètre d'entraînement 15 min -->
+      <div class="p-4 m-3 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Rythme Examen (15m/q)
+          </span>
+          <span id="quick-timer-display" class="font-mono text-sm font-bold text-indigo-700">15:00</span>
+        </div>
+        <div class="flex gap-1.5 mt-2">
+          <button id="quick-timer-toggle" class="flex-1 py-1.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition">Démarrer</button>
+          <button id="quick-timer-reset" class="py-1.5 px-2.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-lg text-xs font-medium transition">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden"></div>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 lg:ml-72 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+
+      <!-- ===================================================================== -->
+      <!-- ONGLET 0 : VUE D'ENSEMBLE & STRATÉGIE                                 -->
+      <!-- ===================================================================== -->
+      <section id="tab-overview" class="tab-content space-y-6">
+        <div class="bg-gradient-to-br from-navy-900 via-navy-850 to-indigo-950 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-4">
+            <span>Université Clermont Auvergne • École d'Économie / CERDI</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Révision Ciblée : Finances Publiques 1</h2>
+          <p class="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
+            Plateforme interactive construite strictement autour du périmètre d'examen communiqué par <strong>Émilie Caldeira</strong>. Maîtrisez les mécanismes économiques, les démonstrations algébriques sans calculatrice et la construction de graphiques parfaitement légendés.
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-700/70">
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div class="text-xs text-slate-400">Durée de l'épreuve</div>
+              <div class="text-lg font-bold text-white mt-0.5">1 heure (60 min)</div>
+              <div class="text-[11px] text-indigo-300">~15 min par thème</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div class="text-xs text-slate-400">Matériel autorisé</div>
+              <div class="text-lg font-bold text-rose-300 mt-0.5">Aucun</div>
+              <div class="text-[11px] text-slate-300">Sans doc ni calculatrice</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div class="text-xs text-slate-400">Périmètre</div>
+              <div class="text-lg font-bold text-emerald-300 mt-0.5">4 Thèmes clés</div>
+              <div class="text-[11px] text-slate-300">Chapitres 2.2 & 3.1 à 3.3</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div class="text-xs text-slate-400">Critère décisif</div>
+              <div class="text-lg font-bold text-amber-300 mt-0.5">Graphiques</div>
+              <div class="text-[11px] text-slate-300">Légendés & commentés</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analyse des consignes du professeur -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+              Décryptage stratégique des instructions de Mme Caldeira
+            </h3>
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+              <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <strong class="text-indigo-950 block mb-1">1. Ce qui tombe vs Ce qui est hors-programme pour l'examen :</strong>
+                L'examen est focalisé sur l'analyse microéconomique de la fiscalité : <strong>Incidence fiscale</strong>, <strong>Perte sociale & Ramsey</strong>, <strong>Courbe de Laffer</strong> et <strong>Taxes pigouviennes</strong>. Les chapitres introductifs (Musgrave, historique OCDE/Afrique) et la fin du chapitre 3 (Mirrlees, TMEI, trappes à pauvreté) ne font pas partie de la liste ciblée.
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                <strong class="text-amber-950 block mb-1">2. L'absence de calculatrice :</strong>
+                Pas de calculs décimaux complexes (type exercices Excel sur le tabac). En revanche, attendez-vous à devoir <strong>dérouler littéralement</strong> la formule d'Harberger $L = \frac{1}{2} t^2 \left(\frac{\epsilon^d \epsilon^s}{\epsilon^d + \epsilon^s}\right) \frac{Q_0}{P_0}$ ou la dérivée de Laffer $t^* = \frac{1}{2\epsilon}$, et faire des calculs mentaux simples ($t^* = 50\%$ si $\epsilon=1$, $t^* = 25\%$ si $\epsilon=2$, perte multipliée par $4$ si $t$ double).
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <strong class="text-emerald-950 block mb-1">3. La règle d'or des graphiques sur copie :</strong>
+                <em>« Les graphiques clairement légendés »</em> : avant même d'expliquer le mécanisme, vérifiez systématiquement 5 éléments sur votre schéma : <strong>(1)</strong> Nom des axes ($P, Q$ ou $R, t$), <strong>(2)</strong> Nom de chaque courbe ($D, S, S+t, Cm_P, Cm_S$), <strong>(3)</strong> Points d'équilibre ($E_0, E_1$), <strong>(4)</strong> Projections sur les axes ($P_0, P_1^d, P_1^s, Q_0, Q_1, Q_M, Q^*$), <strong>(5)</strong> Hachurage explicite des aires (Recettes, Perte sèche).
+              </div>
+            </div>
+          </div>
+
+          <!-- Checklist Interactive (LocalStorage) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-900">Checklist de maîtrise</h3>
+                <button id="reset-checklist-btn" class="text-xs text-slate-400 hover:text-rose-600 transition">Réinitialiser</button>
+              </div>
+              <p class="text-xs text-slate-500 mb-4">Cochez chaque compétence acquise (sauvegarde automatique).</p>
+              <div id="checklist-container" class="space-y-2.5 text-sm">
+                <!-- Généré par JS -->
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+              <span>Questions-réponses Teams :</span>
+              <span class="font-semibold text-indigo-700">Jeudi 3 déc. à 15h30</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accès rapide aux 4 thèmes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div onclick="switchTab('theme1')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold">Thème 1</span>
+              <span class="text-xs text-slate-400 group-hover:text-indigo-600 font-medium">Ouvrir le simulateur →</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">L'incidence fiscale & Élasticités</h4>
+            <p class="text-xs text-slate-500 mt-1">Incidence légale vs économique, coin fiscal $P_1^d - P_1^s = t$, théorème d'invariance, cas extrêmes ($\epsilon^d=0, \infty$) et droits de douane.</p>
+          </div>
+
+          <div onclick="switchTab('theme2')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-rose-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 text-xs font-bold">Thème 2</span>
+              <span class="text-xs text-slate-400 group-hover:text-rose-600 font-medium">Ouvrir le simulateur →</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">Perte sociale (Harberger) & Règle de Ramsey</h4>
+            <p class="text-xs text-slate-500 mt-1">Décomposition des surplus ($B,C,D,E$), démonstration algébrique pas-à-pas, effet quadratique ($t^2$) et dilemme équité/efficacité.</p>
+          </div>
+
+          <div onclick="switchTab('theme3')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 text-xs font-bold">Thème 3</span>
+              <span class="text-xs text-slate-400 group-hover:text-amber-600 font-medium">Ouvrir le simulateur →</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">La Courbe de Laffer</h4>
+            <p class="text-xs text-slate-500 mt-1">Arbitrage effet taux / effet assiette, dérivation de $t^* = \frac{1}{2\epsilon}$, comparaison $\epsilon=1$ ($50\%$) vs $\epsilon=2$ ($25\%$), zones admissible et prohibitive.</p>
+          </div>
+
+          <div onclick="switchTab('theme4')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold">Thème 4</span>
+              <span class="text-xs text-slate-400 group-hover:text-emerald-600 font-medium">Ouvrir le simulateur →</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">Fiscalité corrective & Taxes pigouviennes</h4>
+            <p class="text-xs text-slate-500 mt-1">Externalités négatives, $Cm_P$ vs $Cm_S$, taxe optimale $t^{pigou} = Cm_E(Q^*)$, opposition TVA/Accises et limites pratiques (addictions, régressivité).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- ONGLET 1 : THÈME 1 - L'INCIDENCE FISCALE                              -->
+      <!-- ===================================================================== -->
+      <section id="tab-theme1" class="tab-content hidden space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Thème 1 • Section 3.1</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">L'Incidence Fiscale : Qui paie réellement l'impôt ?</h2>
+        </div>
+
+        <!-- Simulateur Interactif Thème 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Simulateur Graphique d'Examen — Incidence & Élasticités</h3>
+              <p class="text-xs text-slate-500">Modifiez la taxe, les élasticités ou le redevable légal pour observer l'ajustement des prix $P_1^d$ et $P_1^s$.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setIncidencePreset('normal')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 transition">Cas standard</button>
+              <button onclick="setIncidencePreset('inelastic_d')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Demande rigide ($\epsilon^d = 0$)</button>
+              <button onclick="setIncidencePreset('elastic_d')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">Demande élastique ($\epsilon^d \to \infty$)</button>
+              <button onclick="setIncidencePreset('tariff')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">Droit de douane ($\epsilon^s \to \infty$)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Panneau de contrôles -->
+            <div class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5 bg-slate-50/40">
+              <!-- Redevable légal (Théorème d'invariance) -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Redevable légal (Invariance)</label>
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-200/70 rounded-xl">
+                  <button id="btn-tax-seller" onclick="setIncidenceSide('seller')" class="py-2 px-2 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition">
+                    Offreurs ($S \to S+t$)
+                  </button>
+                  <button id="btn-tax-buyer" onclick="setIncidenceSide('buyer')" class="py-2 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                    Demandeurs ($D \to D-t$)
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Basculez pour vérifier que $P_1^d, P_1^s$ et $Q_1$ restent strictement identiques.</p>
+              </div>
+
+              <!-- Slider Taxe t -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Taxe unitaire ($t$)</span>
+                  <span id="val-t1-tax" class="font-mono text-indigo-600">20 €</span>
+                </div>
+                <input type="range" id="slider-t1-tax" min="5" max="45" step="1" value="20" class="w-full" oninput="updateIncidenceSim()">
+              </div>
+
+              <!-- Slider Élasticité Demande -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Élasticité-prix Demande ($|\epsilon^d|$)</span>
+                  <span id="val-t1-ed" class="font-mono text-blue-600">1.0</span>
+                </div>
+                <input type="range" id="slider-t1-ed" min="0" max="5" step="0.1" value="1.0" class="w-full" oninput="updateIncidenceSim()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                  <span>0 (Verticale)</span>
+                  <span>1.0</span>
+                  <span>5+ (Horizontale)</span>
+                </div>
+              </div>
+
+              <!-- Slider Élasticité Offre -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Élasticité-prix Offre ($\epsilon^s$)</span>
+                  <span id="val-t1-es" class="font-mono text-emerald-600">1.0</span>
+                </div>
+                <input type="range" id="slider-t1-es" min="0.1" max="5" step="0.1" value="1.0" class="w-full" oninput="updateIncidenceSim()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                  <span>0.1 (Rigide)</span>
+                  <span>1.0</span>
+                  <span>5+ (Élastique)</span>
+                </div>
+              </div>
+
+              <!-- Résultats chiffrés en direct -->
+              <div class="pt-4 border-t border-slate-200 space-y-2.5">
+                <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Répartition réelle (Incidence)</div>
+                
+                <!-- Barre de répartition -->
+                <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-200 text-[10px] font-bold text-white">
+                  <div id="bar-buyer-share" class="bg-blue-600 flex items-center justify-center transition-all duration-200" style="width: 50%">50%</div>
+                  <div id="bar-seller-share" class="bg-emerald-600 flex items-center justify-center transition-all duration-200" style="width: 50%">50%</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-100">
+                    <div class="text-blue-700 font-medium">Part Consommateurs</div>
+                    <div id="res-buyer-eur" class="font-mono font-bold text-blue-950 text-sm mt-0.5">+10.0 € (50%)</div>
+                    <div id="res-p1d" class="text-[11px] text-blue-600 mt-0.5">Prix TTC $P_1^d$ : 60.0 €</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <div class="text-emerald-700 font-medium">Part Producteurs</div>
+                    <div id="res-seller-eur" class="font-mono font-bold text-emerald-950 text-sm mt-0.5">-10.0 € (50%)</div>
+                    <div id="res-p1s" class="text-[11px] text-emerald-600 mt-0.5">Prix net $P_1^s$ : 40.0 €</div>
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-100 flex justify-between items-center text-xs">
+                  <span class="text-slate-600">Quantité d'équilibre ($Q_0 \to Q_1$) :</span>
+                  <span id="res-q1" class="font-mono font-bold text-slate-900">50 → 40</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Canvas SVG Haute Précision -->
+            <div class="lg:col-span-8 p-4 sm:p-6 flex flex-col items-center justify-center bg-white">
+              <svg id="svg-incidence" viewBox="0 0 620 420" class="w-full h-auto max-h-[430px] select-none"></svg>
+              <div id="incidence-dynamic-caption" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 w-full leading-relaxed">
+                <!-- Légende interprétative dynamique -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fiche de Cours Détaillée Thème 1 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">1. Définitions & Mécanisme du Coin Fiscal</h3>
+            <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+              <li><strong class="text-slate-900">Incidence légale :</strong> Désigne l'agent économique (entreprise ou consommateur) désigné par la loi pour collecter et verser physiquement le chèque de l'impôt au Trésor public.</li>
+              <li><strong class="text-slate-900">Incidence économique :</strong> Désigne l'agent qui supporte <em>in fine</em> la charge financière réelle de la taxe après le réajustement des prix de marché.</li>
+              <li><strong class="text-slate-900">Le coin fiscal :</strong> L'introduction d'une taxe unitaire $t$ crée un écart entre le prix payé par le demandeur ($P_1^d$) et le prix net reçu par l'offreur ($P_1^s$) :
+                <div class="my-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-center font-medium text-slate-900">
+                  $$P_1^d - P_1^s = t$$
+                </div>
+              </li>
+              <li><strong class="text-slate-900">Théorème d'invariance :</strong> La répartition économique de la charge fiscale est strictement indépendante de l'incidence légale. Taxer les offreurs ($S \to S+t$) ou les demandeurs ($D \to D-t$) aboutit aux mêmes prix nets/bruts et à la même quantité $Q_1 < Q_0$.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">2. Rôle des Élasticités & Droits de Douane</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              <strong>Règle fondamentale :</strong> La charge de l'impôt retombe toujours majoritairement sur <strong>le côté du marché dont l'élasticité-prix est la plus faible</strong> (l'agent le plus rigide, qui ne peut pas fuir le marché).
+            </p>
+            <div class="space-y-2 text-xs text-slate-700">
+              <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100">
+                <strong>Demande parfaitement inélastique ($\epsilon^d = 0$) :</strong> Courbe $D$ verticale (ex. insuline, bien vital). La quantité ne bouge pas ($Q_1 = Q_0$), $P_1^s = P_0$ et $P_1^d = P_0 + t$. <strong>100 % payé par le consommateur.</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+                <strong>Demande parfaitement élastique ($\epsilon^d = \infty$) :</strong> Courbe $D$ horizontale. Les acheteurs refusent toute hausse ($P_1^d = P_0$). Le producteur baisse son prix net à $P_1^s = P_0 - t$. <strong>100 % payé par le producteur.</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <strong>Droits de douane (petite économie ouverte) :</strong> L'offre étrangère est parfaitement élastique au prix mondial $P_w$ ($\epsilon^s = \infty$). Un tarif douanier $t$ élève le prix intérieur à $P_w + t$. Le droit de douane retombe à <strong>100 % sur le consommateur domestique</strong> et s'assimile à une taxe sur la consommation.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- ONGLET 2 : THÈME 2 - PERTE SOCIALE (HARBERGER) & RÈGLE DE RAMSEY      -->
+      <!-- ===================================================================== -->
+      <section id="tab-theme2" class="tab-content hidden space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Thème 2 • Section 3.2</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Perte Sociale de l'Impôt (Harberger) & Règle de Ramsey</h2>
+        </div>
+
+        <!-- Simulateur Triangle d'Harberger + Effet Quadratique -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Simulateur du Triangle d'Harberger & Effet Quadratique ($t^2$)</h3>
+              <p class="text-xs text-slate-500">Visualisez la décomposition des surplus ($B, C, D, E$) et testez l'impact du doublement d'une taxe.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-double-tax" onclick="doubleHarbergerTax()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+                Doubler la taxe ($2t$) → Perte $\times 4$ !
+              </button>
+              <button onclick="resetHarbergerTax()" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 transition">
+                Reset ($t=15$)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Contrôles & Bilan des surplus -->
+            <div class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5 bg-slate-50/40">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Taux de taxe unitaire ($t$)</span>
+                  <span id="val-t2-tax" class="font-mono text-rose-600">15 €</span>
+                </div>
+                <input type="range" id="slider-t2-tax" min="5" max="40" step="1" value="15" class="w-full" oninput="updateHarbergerSim()">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Élasticité Demande ($|\epsilon^d|$)</span>
+                  <span id="val-t2-ed" class="font-mono text-indigo-600">1.0</span>
+                </div>
+                <input type="range" id="slider-t2-ed" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full" oninput="updateHarbergerSim()">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Élasticité Offre ($\epsilon^s$)</span>
+                  <span id="val-t2-es" class="font-mono text-emerald-600">1.0</span>
+                </div>
+                <input type="range" id="slider-t2-es" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full" oninput="updateHarbergerSim()">
+              </div>
+
+              <!-- Comptabilité des surplus -->
+              <div class="pt-4 border-t border-slate-200 space-y-2 text-xs">
+                <div class="font-bold text-slate-700 uppercase tracking-wide mb-2">Comptabilité des Surplus</div>
+                <div class="flex justify-between p-2 rounded-lg bg-blue-50 text-blue-900">
+                  <span>$\Delta$ Surplus Consommateur $-(B+C)$ :</span>
+                  <span id="h-dsc" class="font-mono font-bold">-347 €</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-emerald-50 text-emerald-900">
+                  <span>$\Delta$ Surplus Producteur $-(D+E)$ :</span>
+                  <span id="h-dsp" class="font-mono font-bold">-347 €</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-indigo-50 text-indigo-900">
+                  <span>Recettes de l'État $+(B+D)$ :</span>
+                  <span id="h-rev" class="font-mono font-bold">+638 €</span>
+                </div>
+                <div class="flex justify-between p-2.5 rounded-xl bg-rose-600 text-white shadow-sm">
+                  <span class="font-bold">Perte Sociale Nette $L = C + E$ :</span>
+                  <span id="h-dwl" class="font-mono font-extrabold text-sm">56.3 €</span>
+                </div>
+                <div id="h-quad-badge" class="hidden p-2 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-medium">
+                  Effet quadratique vérifié : la taxe a doublé ($t \to 2t$), et la perte sèche $L$ a été multipliée exactement par 4 !
+                </div>
+              </div>
+            </div>
+
+            <!-- Graphique SVG Harberger -->
+            <div class="lg:col-span-8 p-4 sm:p-6 flex flex-col items-center justify-center bg-white">
+              <svg id="svg-harberger" viewBox="0 0 620 420" class="w-full h-auto max-h-[430px] select-none"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Démonstration Algébrique Interactive Pas-à-Pas -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-lg">Démonstration Algébrique Formelle (À maîtriser par cœur sans calculatrice)</h3>
+              <p class="text-xs text-slate-500">Cliquez sur chaque étape pour afficher le passage mathématique détaillé tel qu'attendu sur la copie d'examen.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="revealAllSteps()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">Tout afficher</button>
+              <button onclick="resetSteps()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Mode révision active</button>
+            </div>
+          </div>
+
+          <div class="space-y-3" id="harberger-steps-container">
+            <!-- Étape 1 -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button onclick="toggleStep(1)" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition">
+                <span class="text-sm font-bold text-slate-800">Étape 1 : Expression géométrique de l'aire du triangle d'Harberger</span>
+                <span class="text-xs font-mono text-indigo-600" id="step-badge-1">Affiché</span>
+              </button>
+              <div id="step-body-1" class="p-4 bg-white text-sm text-slate-700 border-t border-slate-100">
+                <p class="mb-2">Le triangle de perte sèche $L$ (zones $C+E$) a pour base la hauteur du coin fiscal $t = P_1^d - P_1^s$ et pour hauteur la contraction des quantités échangées $(Q_0 - Q_1)$ :</p>
+                <div class="p-3 bg-slate-50 rounded-lg text-center font-semibold text-slate-900">
+                  $$L = \frac{1}{2} \cdot t \cdot (Q_0 - Q_1) \quad \text{avec } Q_1 < Q_0$$
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 2 -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button onclick="toggleStep(2)" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition">
+                <span class="text-sm font-bold text-slate-800">Étape 2 : Définition des élasticités-prix de la demande ($\epsilon^d$) et de l'offre ($\epsilon^s$)</span>
+                <span class="text-xs font-mono text-indigo-600" id="step-badge-2">Affiché</span>
+              </button>
+              <div id="step-body-2" class="p-4 bg-white text-sm text-slate-700 border-t border-slate-100">
+                <p class="mb-2">En notant $\epsilon^d > 0$ (valeur absolue) et $\epsilon^s > 0$ les élasticités-prix au point d'équilibre initial $(P_0, Q_0)$ :</p>
+                <div class="p-3 bg-slate-50 rounded-lg text-center font-semibold text-slate-900">
+                  $$\frac{Q_1 - Q_0}{Q_0} = -\epsilon^d \frac{P_1^d - P_0}{P_0} \quad \text{et} \quad \frac{Q_1 - Q_0}{Q_0} = \epsilon^s \frac{P_1^s - P_0}{P_0}$$
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 3 -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button onclick="toggleStep(3)" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition">
+                <span class="text-sm font-bold text-slate-800">Étape 3 : Introduction du coin fiscal $t = (P_1^d - P_0) - (P_1^s - P_0)$</span>
+                <span class="text-xs font-mono text-indigo-600" id="step-badge-3">Affiché</span>
+              </button>
+              <div id="step-body-3" class="p-4 bg-white text-sm text-slate-700 border-t border-slate-100">
+                <p class="mb-2">En égalisant les deux variations relatives de quantité, on exprime la baisse du prix producteur en fonction de la hausse du prix consommateur : $P_1^s - P_0 = -\left(\frac{\epsilon^d}{\epsilon^s}\right)(P_1^d - P_0)$. En substituant dans $t$ :</p>
+                <div class="p-3 bg-slate-50 rounded-lg text-center font-semibold text-slate-900 space-y-2">
+                  $$t = (P_1^d - P_0) - (P_1^s - P_0) = \left(1 + \frac{\epsilon^d}{\epsilon^s}\right)(P_1^d - P_0)$$
+                  $$\implies P_1^d - P_0 = \frac{t}{1 + \frac{\epsilon^d}{\epsilon^s}} = t \left(\frac{\epsilon^s}{\epsilon^d + \epsilon^s}\right)$$
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 4 -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button onclick="toggleStep(4)" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition">
+                <span class="text-sm font-bold text-slate-800">Étape 4 : Expression de la variation absolue des quantités $(Q_0 - Q_1)$</span>
+                <span class="text-xs font-mono text-indigo-600" id="step-badge-4">Affiché</span>
+              </button>
+              <div id="step-body-4" class="p-4 bg-white text-sm text-slate-700 border-t border-slate-100">
+                <p class="mb-2">On réinjecte $(P_1^d - P_0)$ dans l'équation de la demande $Q_0 - Q_1 = Q_0 \cdot \epsilon^d \cdot \frac{P_1^d - P_0}{P_0}$ :</p>
+                <div class="p-3 bg-slate-50 rounded-lg text-center font-semibold text-slate-900">
+                  $$Q_0 - Q_1 = t \left( \frac{\epsilon^d \cdot \epsilon^s}{\epsilon^d + \epsilon^s} \right) \frac{Q_0}{P_0}$$
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 5 -->
+            <div class="border border-rose-200 rounded-xl overflow-hidden">
+              <button onclick="toggleStep(5)" class="w-full px-4 py-3 bg-rose-50 hover:bg-rose-100 flex items-center justify-between text-left transition">
+                <span class="text-sm font-bold text-rose-950">Étape 5 : Formule finale de la perte sociale d'Harberger</span>
+                <span class="text-xs font-mono text-rose-700" id="step-badge-5">Affiché</span>
+              </button>
+              <div id="step-body-5" class="p-4 bg-white text-sm text-slate-700 border-t border-rose-100">
+                <p class="mb-2">En remplaçant $(Q_0 - Q_1)$ dans l'aire du triangle $L = \frac{1}{2} \cdot t \cdot (Q_0 - Q_1)$ :</p>
+                <div class="p-3.5 bg-rose-50/70 border border-rose-200 rounded-lg text-center font-bold text-rose-950 text-base">
+                  $$L = \frac{1}{2} \, t^2 \left( \frac{\epsilon^d \cdot \epsilon^s}{\epsilon^d + \epsilon^s} \right) \frac{Q_0}{P_0}$$
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Règle de Ramsey & Comparateur Équité / Efficacité -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-900 text-lg">La Règle de Ramsey (1927) et le dilemme Équité / Efficacité</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+              <p>
+                <strong class="text-slate-900">Problème posé :</strong> Comment lever un montant donné de recettes fiscales sur plusieurs biens en minimisant la perte sociale totale dans l'économie ?
+              </p>
+              <p>
+                <strong class="text-slate-900">Énoncé de la Règle de Ramsey :</strong> Pour minimiser la perte sèche globale, <strong>les taux de taxation doivent être inversement proportionnels aux élasticités-prix compensées</strong> de la demande (et de l'offre) de chaque bien :
+              </p>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center font-semibold text-slate-900">
+                $$\frac{t_1 / P_1}{t_2 / P_2} = \frac{\epsilon_2^d}{\epsilon_1^d}$$
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                <strong>Critique sociale fondamentale :</strong> La règle de Ramsey est purement <em>efficace</em> mais profondément <em>inéquitable</em>. Comme les biens de première nécessité (pain, énergie, médicaments, travail peu qualifié) ont une demande très inélastique, Ramsey recommande de les taxer très fortement, tout en épargnant les biens de luxe ou le capital mobile (très élastiques).
+              </div>
+            </div>
+
+            <!-- Comparateur visuel Ramsey -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Illustration Règle de Ramsey (Recette cible fixe)</div>
+              
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-slate-900">Bien A : Première nécessité (ex. Pain)</span>
+                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-mono">$\epsilon_A^d = 0.2$ (Rigide)</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-2">Peu de distorsion des quantités $\implies$ Ramsey préconise un <strong>taux élevé</strong>.</p>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                  <div class="bg-rose-600 h-3 rounded-full" style="width: 85%"></div>
+                </div>
+                <div class="text-right text-[11px] font-bold text-rose-700 mt-1">Taux optimal Ramsey : Très élevé (ex. 40 %)</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-slate-900">Bien B : Bien de luxe / Loisir</span>
+                  <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-xs font-mono">$\epsilon_B^d = 2.0$ (Élastique)</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-2">Forte fuite de la demande $\implies$ Ramsey préconise un <strong>taux faible</strong>.</p>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                  <div class="bg-emerald-500 h-3 rounded-full" style="width: 15%"></div>
+                </div>
+                <div class="text-right text-[11px] font-bold text-emerald-700 mt-1">Taux optimal Ramsey : Très faible (ex. 4 %)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- ONGLET 3 : THÈME 3 - LA COURBE DE LAFFER                             -->
+      <!-- ===================================================================== -->
+      <section id="tab-theme3" class="tab-content hidden space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Thème 3 • Section 3.3</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Jusqu'où taxer ? La Courbe de Laffer</h2>
+        </div>
+
+        <!-- Simulateur Courbe de Laffer -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Simulateur Interactif — Courbe de Laffer & Taux Optimal $t^*$</h3>
+              <p class="text-xs text-slate-500">Modèle linéaire du cours : $B(t) = B_0(1 - \epsilon \cdot t)$ et $R(t) = t \cdot B(t)$ avec $B_0 = 100$.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="setLafferPreset(1.0, 50)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+                Cours : $\epsilon = 1 \implies t^* = 50\%$
+              </button>
+              <button onclick="setLafferPreset(2.0, 25)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                Cours : $\epsilon = 2 \implies t^* = 25\%$
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Contrôles Laffer -->
+            <div class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5 bg-slate-50/40">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Élasticité de l'assiette ($\epsilon$)</span>
+                  <span id="val-t3-eps" class="font-mono text-indigo-600">1.0</span>
+                </div>
+                <input type="range" id="slider-t3-eps" min="0.5" max="3.0" step="0.1" value="1.0" class="w-full" oninput="updateLafferSim()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                  <span>0.5 (Peu mobile)</span>
+                  <span>1.0</span>
+                  <span>2.0</span>
+                  <span>3.0 (Très mobile)</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Taux d'imposition appliqué ($t$)</span>
+                  <span id="val-t3-rate" class="font-mono text-amber-700">35 %</span>
+                </div>
+                <input type="range" id="slider-t3-rate" min="0" max="100" step="1" value="35" class="w-full" oninput="updateLafferSim()">
+              </div>
+
+              <!-- Indicateur de Zone -->
+              <div id="laffer-zone-box" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                <div class="text-xs font-extrabold uppercase tracking-wide" id="laffer-zone-title">Zone Admissible ($t < t^*$)</div>
+                <p class="text-xs mt-1 leading-relaxed" id="laffer-zone-desc">
+                  L'effet taux domine l'effet assiette : une hausse du taux augmente encore les recettes publiques.
+                </p>
+              </div>
+
+              <!-- Métriques calculées -->
+              <div class="space-y-2 text-xs pt-2 border-t border-slate-200">
+                <div class="flex justify-between p-2 rounded-lg bg-white border border-slate-200">
+                  <span class="text-slate-600">Taux optimal maximisant $R$ ($t^* = \frac{1}{2\epsilon}$) :</span>
+                  <span id="laffer-tstar" class="font-mono font-bold text-indigo-700">50.0 %</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-white border border-slate-200">
+                  <span class="text-slate-600">Assiette restante $B(t) = B_0(1 - \epsilon t)$ :</span>
+                  <span id="laffer-base" class="font-mono font-bold text-slate-900">65.0</span>
+                </div>
+                <div class="flex justify-between p-2.5 rounded-xl bg-navy-900 text-white">
+                  <span class="font-semibold">Recette fiscale $R(t) = t \cdot B(t)$ :</span>
+                  <span id="laffer-rev" class="font-mono font-extrabold text-amber-400 text-sm">22.75</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Graphique SVG Laffer -->
+            <div class="lg:col-span-8 p-4 sm:p-6 flex flex-col items-center justify-center bg-white">
+              <svg id="svg-laffer" viewBox="0 0 620 420" class="w-full h-auto max-h-[430px] select-none"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Démonstration & Cours Thème 3 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">1. Dérivation Mathématique du Taux Optimal $t^*$</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Les recettes fiscales s'écrivent $R(t) = t \cdot B(t)$. En supposant une assiette fiscale réactive décroissante avec le taux $B(t) = B_0(1 - \epsilon \cdot t)$ :
+            </p>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-sm text-slate-900 space-y-2">
+              $$R(t) = t \cdot B_0(1 - \epsilon \cdot t) = B_0(t - \epsilon t^2)$$
+              $$\text{Condition du 1er ordre : } R'(t) = B_0(1 - 2\epsilon t) = 0$$
+              $$\implies t^* = \frac{1}{2\epsilon}$$
+            </div>
+            <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+              <li>• Si $\epsilon = 1$ (assiette modérément réactive) $\implies t^* = \frac{1}{2(1)} = 50\%$.</li>
+              <li>• Si $\epsilon = 2$ (assiette fortement réactive) $\implies t^* = \frac{1}{2(2)} = 25\%$.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">2. Arbitrage Économique & Implications Politiques</h3>
+            <div class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+              <p>
+                <strong class="text-indigo-700">Effet taux (arithmétique, positif) :</strong> Chaque euro ou unité d'assiette restante est taxé à un taux plus élevé, ce qui accroît mécaniquement les recettes.
+              </p>
+              <p>
+                <strong class="text-rose-700">Effet assiette (économique, négatif) :</strong> Un taux plus élevé décourage l'offre de travail, freine l'investissement et stimule l'évasion fiscale, l'optimisation ou le travail informel.
+              </p>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                <strong>Implication pour la politique fiscale :</strong> Plus une base fiscale est mobile internationalement (ex. impôt sur les sociétés, fiscalité du capital, hauts patrimoines), plus $\epsilon$ est élevé et plus le sommet de Laffer $t^*$ est bas. Au-delà de $t^*$ (zone prohibitive), une baisse d'impôt s'autofinance en stimulant l'activité.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- ONGLET 4 : THÈME 4 - FISCALITÉ CORRECTIVE & TAXES PIGOUVIENNES        -->
+      <!-- ===================================================================== -->
+      <section id="tab-theme4" class="tab-content hidden space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Thème 4 • Chapitre 2.2 & Externalités</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Fiscalité Corrective : Externalités Négatives & Taxes Pigouviennes</h2>
+        </div>
+
+        <!-- Simulateur Taxe Pigouvienne -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Simulateur Graphique — Internalisation d'une Externalité Négative</h3>
+              <p class="text-xs text-slate-500">Comparez l'équilibre spontané de marché ($Q_M$) et l'optimum social ($Q^*$) sous l'action d'une taxe pigouvienne.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setPigouOptimal()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                Appliquer taxe optimale ($t = Cm_E$)
+              </button>
+              <button onclick="setPigouAddiction()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                Cas Tabac / Addiction (Demande rigide)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Contrôles Pigou -->
+            <div class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5 bg-slate-50/40">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Coût marginal externe ($Cm_E$)</span>
+                  <span id="val-t4-ext" class="font-mono text-rose-600">20 €</span>
+                </div>
+                <input type="range" id="slider-t4-ext" min="5" max="35" step="1" value="20" class="w-full" oninput="updatePigouSim()">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Taxe pigouvienne appliquée ($t$)</span>
+                  <span id="val-t4-tax" class="font-mono text-emerald-700">20 €</span>
+                </div>
+                <input type="range" id="slider-t4-tax" min="0" max="40" step="1" value="20" class="w-full" oninput="updatePigouSim()">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-700">Sensibilité de la demande ($|\epsilon^d|$)</span>
+                  <span id="val-t4-ed" class="font-mono text-indigo-600">1.0</span>
+                </div>
+                <input type="range" id="slider-t4-ed" min="0.15" max="2.0" step="0.05" value="1.0" class="w-full" oninput="updatePigouSim()">
+              </div>
+
+              <!-- Diagnostics Pigou -->
+              <div class="pt-4 border-t border-slate-200 space-y-2 text-xs">
+                <div id="pigou-status-badge" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-medium">
+                  Optimum social atteint ($Q_{taxe} = Q^*$) : l'externalité est intégralement internalisée !
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-white border border-slate-200">
+                  <span class="text-slate-600">Surproduction initiale ($Q_M \to Q^*$) :</span>
+                  <span id="pigou-q-comp" class="font-mono font-bold text-slate-900">50 → 40</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-white border border-slate-200">
+                  <span class="text-slate-600">Quantité effective avec taxe $t$ :</span>
+                  <span id="pigou-q-actual" class="font-mono font-bold text-emerald-700">40.0</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-indigo-50 text-indigo-950">
+                  <span>Recettes budgétaires (Double dividende) :</span>
+                  <span id="pigou-rev" class="font-mono font-bold">800 €</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Graphique SVG Pigou -->
+            <div class="lg:col-span-8 p-4 sm:p-6 flex flex-col items-center justify-center bg-white">
+              <svg id="svg-pigou" viewBox="0 0 620 420" class="w-full h-auto max-h-[430px] select-none"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fiche de Cours Détaillée Thème 4 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">1. Principe Pigouvien vs Neutralité de la TVA</h3>
+            <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+              <li><strong class="text-slate-900">Défaillance de marché :</strong> En présence d'une externalité négative (pollution, tabagisme, alcool), le marché égalise le bénéfice marginal privé ($D$) au seul <strong>coût marginal privé ($Cm_P$)</strong>, ignorant le <strong>coût marginal externe ($Cm_E$)</strong> subi par la collectivité. Il en résulte une surconsommation ($Q_M > Q^*$).</li>
+              <li><strong class="text-slate-900">Opposition TVA / Droits d'accises :</strong> Contrairement à la TVA (assiette large visant la <em>neutralité</em> sans modifier les prix relatifs), la taxe pigouvienne (droit d'accise à ciblage étroit) est <strong>volontairement distorsive</strong> pour corriger les comportements.</li>
+              <li><strong class="text-slate-900">Calibrage optimal :</strong> L'État fixe une taxe unitaire égale au coût marginal externe évalué à l'optimum social :
+                <div class="my-2 p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-lg text-center font-bold text-emerald-950">
+                  $$t^{pigou} = Cm_E(Q^*)$$
+                </div>
+              </li>
+              <li><strong class="text-slate-900">Double dividende :</strong> La taxe améliore le bien-être environnemental/sanitaire tout en générant des recettes permettant de réduire d'autres impôts distorsifs.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">2. Les 4 Difficultés de Mise en Œuvre Pratique</h3>
+            <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-slate-900 block text-sm mb-0.5">1. Difficulté d'évaluation monétaire (Information)</strong>
+                Il est complexe de chiffrer précisément le coût social exact d'une externalité (valeur tutélaire du carbone, coûts de santé futurs du tabagisme). Une taxe mal calibrée manque $Q^*$.
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                <strong class="text-amber-950 block text-sm mb-0.5">2. Rigidité de la demande (Phénomènes d'addiction)</strong>
+                Pour le tabac, l'alcool ou les carburants sans alternative de transport, la demande est très inélastique à court terme. La taxe génère d'importantes recettes fiscales mais réduit peu les quantités nocives consommées.
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                <strong class="text-rose-950 block text-sm mb-0.5">3. Régressivité sociale et acceptabilité</strong>
+                Les droits d'accises pèsent proportionnellement beaucoup plus lourd sur le budget des ménages modestes que sur celui des ménages aisés (risque de rejet politique, ex. taxe carbone).
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                <strong class="text-indigo-950 block text-sm mb-0.5">4. Contournement et achats transfrontaliers</strong>
+                Des hausses unilatérales fortes encouragent la contrebande, le marché parallèle ou les achats dans les pays frontaliers moins taxés.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- ONGLET 5 : EXAMEN BLANC (1H) & QUIZ INTERACTIF                        -->
+      <!-- ===================================================================== -->
+      <section id="tab-exam" class="tab-content hidden space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Entraînement Conditions Réelles</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Sujet Blanc d'Examen (1h) & Quiz Pièges</h2>
+          </div>
+
+          <!-- Chronomètre Examen 60 min -->
+          <div class="flex items-center gap-3 bg-navy-900 text-white px-4 py-2.5 rounded-2xl shadow-sm">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Chrono Épreuve (60 min)</div>
+              <div id="exam-timer-display" class="font-mono text-xl font-extrabold text-amber-400">60:00</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="exam-timer-toggle" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-bold transition">Lancer</button>
+              <button id="exam-timer-reset" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-medium transition">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sous-navigation Examen / Quiz -->
+        <div class="flex gap-2 border-b border-slate-200 pb-3">
+          <button id="subtab-btn-mock" onclick="switchExamSubtab('mock')" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition">
+            Sujet Blanc Complet (4 Questions)
+          </button>
+          <button id="subtab-btn-quiz" onclick="switchExamSubtab('quiz')" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+            Quiz Rapide (10 Questions Pièges)
+          </button>
+        </div>
+
+        <!-- CONTENU 1 : SUJET BLANC -->
+        <div id="exam-subtab-mock" class="space-y-4">
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-center justify-between">
+            <span><strong>Consignes :</strong> Durée 1h00 • Aucun document ni calculatrice autorisés • Rédigez des réponses précises, synthétiques et appuyées par des graphiques légendés.</span>
+          </div>
+
+          <div id="mock-questions-container" class="space-y-4">
+            <!-- Généré par JS -->
+          </div>
+        </div>
+
+        <!-- CONTENU 2 : QUIZ INTERACTIF -->
+        <div id="exam-subtab-quiz" class="hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+              <div>
+                <h3 class="font-bold text-slate-900 text-lg">Testez vos réflexes sur les pièges d'examen</h3>
+                <p class="text-xs text-slate-500">10 questions ciblées sur les légendes graphiques, les formules et les mécanismes du cours.</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400">Score actuel</div>
+                <div id="quiz-score-display" class="font-mono text-xl font-extrabold text-indigo-600">0 / 10</div>
+              </div>
+            </div>
+
+            <div id="quiz-container" class="space-y-6">
+              <!-- Généré par JS -->
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+              <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">Recommencer le quiz</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT LOGIQUE & SIMULATEURS ÉCONOMIQUES                                  -->
+  <!-- ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. GESTION DE LA NAVIGATION & RENDU KATEX
+    // -------------------------------------------------------------------------
+    function renderMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        if (btn.dataset.tab === tabId) btn.classList.add('tab-active');
+      });
+
+      // Fermer menu mobile si ouvert
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderMath();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.toggle('hidden');
+    });
+
+    document.getElementById('sidebar-overlay').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+    });
+
+    // -------------------------------------------------------------------------
+    // 2. CHECKLIST INTERACTIVE (LOCALSTORAGE)
+    // -------------------------------------------------------------------------
+    const checklistItems = [
+      { id: 'c1', label: 'Distinguer incidence légale vs économique & théorème d’invariance' },
+      { id: 'c2', label: 'Tracer le coin fiscal (P1d - P1s = t) et cas extrêmes (εd = 0, ∞)' },
+      { id: 'c3', label: 'Expliquer l’incidence d’un droit de douane en petite économie ouverte' },
+      { id: 'c4', label: 'Démontrer algébriquement la formule d’Harberger (5 étapes)' },
+      { id: 'c5', label: 'Expliquer l’effet quadratique (t²) et la règle de Ramsey (1927)' },
+      { id: 'c6', label: 'Dériver R(t) de Laffer pour prouver t* = 1 / (2ε)' },
+      { id: 'c7', label: 'Tracer Laffer pour ε=1 (50%) et ε=2 (25%) avec zones' },
+      { id: 'c8', label: 'Tracer CmP vs CmS et identifier t_pigou = CmE(Q*)' },
+      { id: 'c9', label: 'Citer les 4 limites pratiques des taxes pigouviennes' }
+    ];
+
+    let savedChecklist = JSON.parse(localStorage.getItem('fp1_uca_checklist') || '{}');
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+      let checkedCount = 0;
+
+      checklistItems.forEach(item => {
+        const isChecked = !!savedChecklist[item.id];
+        if (isChecked) checkedCount++;
+
+        const row = document.createElement('label');
+        row.className = `flex items-start gap-2.5 p-2 rounded-xl border cursor-pointer transition ${
+          isChecked ? 'bg-emerald-50/60 border-emerald-200 text-slate-500 line-through' : 'bg-slate-50/70 border-slate-200 text-slate-800 hover:bg-slate-100'
+        }`;
+        row.innerHTML = `
+          <input type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${item.id}')">
+          <span class="text-xs leading-snug">${item.label}</span>
+        `;
+        container.appendChild(row);
+      });
+
+      const pct = Math.round((checkedCount / checklistItems.length) * 100);
+      document.getElementById('sidebar-progress-text').textContent = pct + '%';
+      document.getElementById('sidebar-progress-bar').style.width = pct + '%';
+    }
+
+    function toggleCheck(id) {
+      savedChecklist[id] = !savedChecklist[id];
+      localStorage.setItem('fp1_uca_checklist', JSON.stringify(savedChecklist));
+      renderChecklist();
+    }
+
+    document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+      savedChecklist = {};
+      localStorage.setItem('fp1_uca_checklist', JSON.stringify(savedChecklist));
+      renderChecklist();
+    });
+
+    // -------------------------------------------------------------------------
+    // 3. CHRONOMÈTRES (15 MIN RAPIDE & 60 MIN EXAMEN)
+    // -------------------------------------------------------------------------
+    function setupTimer(displayId, toggleId, resetId, initialSeconds) {
+      let seconds = initialSeconds;
+      let interval = null;
+
+      const updateDisplay = () => {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        document.getElementById(displayId).textContent = `${m}:${s}`;
+      };
+
+      document.getElementById(toggleId).addEventListener('click', function() {
+        if (interval) {
+          clearInterval(interval);
+          interval = null;
+          this.textContent = 'Reprendre';
+        } else {
+          this.textContent = 'Pause';
+          interval = setInterval(() => {
+            if (seconds > 0) {
+              seconds--;
+              updateDisplay();
+            } else {
+              clearInterval(interval);
+              interval = null;
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById(resetId).addEventListener('click', () => {
+        clearInterval(interval);
+        interval = null;
+        seconds = initialSeconds;
+        document.getElementById(toggleId).textContent = displayId.includes('exam') ? 'Lancer' : 'Démarrer';
+        updateDisplay();
+      });
+    }
+
+    setupTimer('quick-timer-display', 'quick-timer-toggle', 'quick-timer-reset', 15 * 60);
+    setupTimer('exam-timer-display', 'exam-timer-toggle', 'exam-timer-reset', 60 * 60);
+
+    // -------------------------------------------------------------------------
+    // 4. UTILITAIRES DE DESSIN SVG ÉCONOMIQUE
+    // -------------------------------------------------------------------------
+    // Repère standard : P in [0, 100], Q in [0, 100]
+    // Zone graphique SVG : x in [70, 570] (largeur 500), y in [40, 360] (hauteur 320)
+    const M = { left: 70, right: 570, top: 40, bottom: 360, w: 500, h: 320 };
+    const mapX = q => M.left + (Math.max(0, Math.min(100, q)) / 100) * M.w;
+    const mapY = p => M.bottom - (Math.max(0, Math.min(100, p)) / 100) * M.h;
+
+    function buildBaseAxes(xLabel, yLabel) {
+      let svg = `<defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+        </marker>
+        <pattern id="hatch-dwl" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#e11d48" stroke-width="2" />
+        </pattern>
+        <pattern id="hatch-gain" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#059669" stroke-width="2" />
+        </pattern>
+      </defs>`;
+
+      // Grille légère
+      for (let i = 20; i <= 80; i += 20) {
+        svg += `<line x1="${mapX(i)}" y1="${M.top}" x2="${mapX(i)}" y2="${M.bottom}" class="svg-grid-line"/>`;
+        svg += `<line x1="${M.left}" y1="${mapY(i)}" x2="${M.right}" y2="${mapY(i)}" class="svg-grid-line"/>`;
+      }
+
+      // Axes principaux avec flèches
+      svg += `<line x1="${M.left}" y1="${M.bottom}" x2="${M.right + 18}" y2="${M.bottom}" class="svg-axis" marker-end="url(#arrow)"/>`;
+      svg += `<line x1="${M.left}" y1="${M.bottom}" x2="${M.left}" y2="${M.top - 18}" class="svg-axis" marker-end="url(#arrow)"/>`;
+
+      // Labels des axes
+      svg += `<text x="${M.right + 12}" y="${M.bottom + 24}" font-size="13" font-weight="700" fill="#0f172a" text-anchor="end">${xLabel}</text>`;
+      svg += `<text x="${M.left - 12}" y="${M.top - 22}" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">${yLabel}</text>`;
+      svg += `<text x="${M.left - 14}" y="${M.bottom + 16}" font-size="12" font-weight="600" fill="#64748b">0</text>`;
+      return svg;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. SIMULATEUR THÈME 1 : INCIDENCE FISCALE
+    // -------------------------------------------------------------------------
+    let incidenceSide = 'seller'; // 'seller' ou 'buyer'
+
+    function setIncidenceSide(side) {
+      incidenceSide = side;
+      const btnS = document.getElementById('btn-tax-seller');
+      const btnB = document.getElementById('btn-tax-buyer');
+      if (side === 'seller') {
+        btnS.className = 'py-2 px-2 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        btnB.className = 'py-2 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnB.className = 'py-2 px-2 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        btnS.className = 'py-2 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      }
+      updateIncidenceSim();
+    }
+
+    function setIncidencePreset(type) {
+      const sTax = document.getElementById('slider-t1-tax');
+      const sEd = document.getElementById('slider-t1-ed');
+      const sEs = document.getElementById('slider-t1-es');
+
+      if (type === 'normal') { sTax.value = 20; sEd.value = 1.0; sEs.value = 1.0; }
+      if (type === 'inelastic_d') { sTax.value = 20; sEd.value = 0; sEs.value = 1.0; }
+      if (type === 'elastic_d') { sTax.value = 20; sEd.value = 5.0; sEs.value = 1.0; }
+      if (type === 'tariff') { sTax.value = 20; sEd.value = 1.0; sEs.value = 5.0; }
+      updateIncidenceSim();
+    }
+
+    function updateIncidenceSim() {
+      const t = parseFloat(document.getElementById('slider-t1-tax').value);
+      const edRaw = parseFloat(document.getElementById('slider-t1-ed').value);
+      const esRaw = parseFloat(document.getElementById('slider-t1-es').value);
+
+      const isEdInf = edRaw >= 4.9;
+      const isEsInf = esRaw >= 4.9;
+      const ed = isEdInf ? 1000 : edRaw;
+      const es = isEsInf ? 1000 : esRaw;
+
+      document.getElementById('val-t1-tax').textContent = `${t} €`;
+      document.getElementById('val-t1-ed').textContent = ed === 0 ? '0 (Rigide)' : (isEdInf ? '∞ (Horiz.)' : ed.toFixed(1));
+      document.getElementById('val-t1-es').textContent = isEsInf ? '∞ (Horiz.)' : es.toFixed(1);
+
+      // Équilibre initial E0 = (Q0 = 50, P0 = 50)
+      const Q0 = 50, P0 = 50;
+      // Pentes linéaires autour de (50, 50) :
+      // ed = (P0/Q0) * (1/b) => b = 1/ed ; es = (P0/Q0) * (1/d) => d = 1/es
+      const b = ed === 0 ? 1e6 : 1 / ed;
+      const d = 1 / es;
+
+      // Part de la taxe supportée par le consommateur : shareD = es / (ed + es)
+      let shareD = 0.5;
+      if (ed === 0) shareD = 1.0;
+      else if (isEdInf) shareD = 0.0;
+      else if (isEsInf) shareD = 1.0;
+      else shareD = es / (ed + es);
+
+      const shareS = 1 - shareD;
+      const dPd = t * shareD;
+      const dPs = t * shareS;
+
+      const P1d = P0 + dPd;
+      const P1s = P0 - dPs;
+      const Q1 = ed === 0 ? Q0 : Math.max(2, Q0 - (dPd / b));
+
+      // Mise à jour UI
+      const pctD = Math.round(shareD * 100);
+      const pctS = 100 - pctD;
+      document.getElementById('bar-buyer-share').style.width = `${Math.max(8, pctD)}%`;
+      document.getElementById('bar-buyer-share').textContent = pctD > 12 ? `${pctD}%` : '';
+      document.getElementById('bar-seller-share').style.width = `${Math.max(8, pctS)}%`;
+      document.getElementById('bar-seller-share').textContent = pctS > 12 ? `${pctS}%` : '';
+
+      document.getElementById('res-buyer-eur').textContent = `+${dPd.toFixed(1)} € (${pctD}%)`;
+      document.getElementById('res-p1d').textContent = `Prix TTC P₁ᵈ : ${P1d.toFixed(1)} €`;
+      document.getElementById('res-seller-eur').textContent = `-${dPs.toFixed(1)} € (${pctS}%)`;
+      document.getElementById('res-p1s').textContent = `Prix net P₁ˢ : ${P1s.toFixed(1)} €`;
+      document.getElementById('res-q1').textContent = `${Q0} → ${Q1.toFixed(1)}`;
+
+      // Dessin SVG
+      let svg = buildBaseAxes('Quantités (Q)', 'Prix (P)');
+
+      // Rectangle des recettes fiscales (0 à Q1, P1s à P1d)
+      svg += `<rect x="${mapX(0)}" y="${mapY(P1d)}" width="${mapX(Q1) - mapX(0)}" height="${mapY(P1s) - mapY(P1d)}" fill="#e0e7ff" opacity="0.75" />`;
+      if (Q1 > 12 && t > 8) {
+        svg += `<text x="${mapX(Q1 / 2)}" y="${mapY((P1d + P1s) / 2) + 4}" font-size="11" font-weight="700" fill="#3730a3" text-anchor="middle">Recettes État (t × Q₁)</text>`;
+      }
+
+      // Courbe de demande D : P = P0 - b*(Q - Q0)
+      if (ed === 0) {
+        svg += `<line x1="${mapX(Q0)}" y1="${mapY(5)}" x2="${mapX(Q0)}" y2="${mapY(95)}" stroke="#2563eb" stroke-width="3" />`;
+        svg += `<text x="${mapX(Q0) + 8}" y="${mapY(90)}" font-size="12" font-weight="700" fill="#2563eb">D (εᵈ = 0)</text>`;
+      } else {
+        const qD1 = Math.max(0, Q0 - (95 - P0) / b);
+        const qD2 = Math.min(98, Q0 + (P0 - 5) / b);
+        const pD1 = P0 - b * (qD1 - Q0);
+        const pD2 = P0 - b * (qD2 - Q0);
+        svg += `<line x1="${mapX(qD1)}" y1="${mapY(pD1)}" x2="${mapX(qD2)}" y2="${mapY(pD2)}" stroke="#2563eb" stroke-width="3" />`;
+        svg += `<text x="${mapX(qD2) - 10}" y="${mapY(pD2) - 8}" font-size="12" font-weight="700" fill="#2563eb">D</text>`;
+
+        // Si taxe sur demandeurs, tracer D' = D - t
+        if (incidenceSide === 'buyer') {
+          svg += `<line x1="${mapX(qD1)}" y1="${mapY(Math.max(2, pD1 - t))}" x2="${mapX(qD2)}" y2="${mapY(Math.max(2, pD2 - t))}" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="6,4" />`;
+          svg += `<text x="${mapX(qD2) - 35}" y="${mapY(Math.max(4, pD2 - t)) + 14}" font-size="11" font-weight="700" fill="#2563eb">D' = D - t</text>`;
+        }
+      }
+
+      // Courbe d'offre S : P = P0 + d*(Q - Q0)
+      const qS1 = Math.max(0, Q0 - (P0 - 5) / d);
+      const qS2 = Math.min(98, Q0 + (95 - P0) / d);
+      const pS1 = P0 + d * (qS1 - Q0);
+      const pS2 = P0 + d * (qS2 - Q0);
+      svg += `<line x1="${mapX(qS1)}" y1="${mapY(pS1)}" x2="${mapX(qS2)}" y2="${mapY(pS2)}" stroke="#059669" stroke-width="3" />`;
+      svg += `<text x="${mapX(qS2) - 12}" y="${mapY(pS2) - 8}" font-size="12" font-weight="700" fill="#059669">${isEsInf ? 'S (Offre mondiale Pw)' : 'S'}</text>`;
+
+      // Si taxe sur offreurs, tracer S' = S + t
+      if (incidenceSide === 'seller') {
+        svg += `<line x1="${mapX(qS1)}" y1="${mapY(Math.min(98, pS1 + t))}" x2="${mapX(qS2)}" y2="${mapY(Math.min(98, pS2 + t))}" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6,4" />`;
+        svg += `<text x="${mapX(qS2) - 42}" y="${mapY(Math.min(96, pS2 + t)) - 8}" font-size="11" font-weight="700" fill="#059669">S' = S + t</text>`;
+      }
+
+      // Pointitudes et projections E0 (P0, Q0)
+      svg += `<line x1="${mapX(0)}" y1="${mapY(P0)}" x2="${mapX(Q0)}" y2="${mapY(P0)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+      svg += `<line x1="${mapX(Q0)}" y1="${mapY(0)}" x2="${mapX(Q0)}" y2="${mapY(P0)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+      svg += `<circle cx="${mapX(Q0)}" cy="${mapY(P0)}" r="5" fill="#475569" />`;
+      svg += `<text x="${mapX(Q0) + 8}" y="${mapY(P0) + 4}" font-size="12" font-weight="700" fill="#334155">E₀</text>`;
+      svg += `<text x="${mapX(0) - 8}" y="${mapY(P0) + 4}" font-size="11" font-weight="600" fill="#475569" text-anchor="end">P₀</text>`;
+      svg += `<text x="${mapX(Q0)}" y="${mapY(0) + 16}" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">Q₀</text>`;
+
+      // Projections post-taxe (Q1, P1d, P1s)
+      svg += `<line x1="${mapX(Q1)}" y1="${mapY(0)}" x2="${mapX(Q1)}" y2="${mapY(P1d)}" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      if (dPd > 0.5) {
+        svg += `<line x1="${mapX(0)}" y1="${mapY(P1d)}" x2="${mapX(Q1)}" y2="${mapY(P1d)}" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+        svg += `<text x="${mapX(0) - 8}" y="${mapY(P1d) + 3}" font-size="11" font-weight="700" fill="#2563eb" text-anchor="end">P₁ᵈ</text>`;
+      }
+      if (dPs > 0.5) {
+        svg += `<line x1="${mapX(0)}" y1="${mapY(P1s)}" x2="${mapX(Q1)}" y2="${mapY(P1s)}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+        svg += `<text x="${mapX(0) - 8}" y="${mapY(P1s) + 5}" font-size="11" font-weight="700" fill="#059669" text-anchor="end">P₁ˢ</text>`;
+      }
+      if (Math.abs(Q1 - Q0) > 1.5) {
+        svg += `<text x="${mapX(Q1)}" y="${mapY(0) + 16}" font-size="11" font-weight="700" fill="#4f46e5" text-anchor="middle">Q₁</text>`;
+      }
+
+      // Segment vertical du coin fiscal t en Q1
+      svg += `<line x1="${mapX(Q1)}" y1="${mapY(P1s)}" x2="${mapX(Q1)}" y2="${mapY(P1d)}" stroke="#e11d48" stroke-width="3.5" />`;
+      svg += `<circle cx="${mapX(Q1)}" cy="${mapY(P1d)}" r="4.5" fill="#2563eb" />`;
+      svg += `<circle cx="${mapX(Q1)}" cy="${mapY(P1s)}" r="4.5" fill="#059669" />`;
+      svg += `<text x="${mapX(Q1) + 7}" y="${mapY((P1d + P1s)/2) + 4}" font-size="12" font-weight="800" fill="#e11d48">t</text>`;
+
+      document.getElementById('svg-incidence').innerHTML = svg;
+
+      // Phrase de commentaire d'examen dynamique
+      let caption = '';
+      if (ed === 0) {
+        caption = `<strong>Analyse d'examen (Demande parfaitement inélastique, εᵈ = 0) :</strong> La demande étant verticale, les consommateurs ne réduisent pas leurs achats (Q₁ = Q₀). Le prix TTC augmente de l'intégralité de la taxe (P₁ᵈ = P₀ + t) tandis que le prix net producteur reste P₀. Les consommateurs supportent <strong>100 %</strong> de la charge fiscale.`;
+      } else if (isEdInf) {
+        caption = `<strong>Analyse d'examen (Demande parfaitement élastique, εᵈ → ∞) :</strong> Les consommateurs n'acceptent aucun prix supérieur à P₀. L'ajustement s'opère entièrement par la contraction des quantités (Q₀ → Q₁) et la baisse du prix net producteur (P₁ˢ = P₀ - t). Les offreurs supportent <strong>100 %</strong> de la taxe.`;
+      } else if (isEsInf) {
+        caption = `<strong>Analyse d'examen (Droit de douane / Offre parfaitement élastique, εˢ → ∞) :</strong> L'offre étrangère étant horizontale au prix mondial P₀, l'instauration d'un tarif t élève le prix intérieur à P₁ᵈ = P₀ + t. Le droit de douane pèse à <strong>100 %</strong> sur le consommateur domestique (équivalent à une taxe sur la consommation).`;
+      } else {
+        caption = `<strong>Analyse d'examen :</strong> La taxe crée un coin fiscal P₁ᵈ - P₁ˢ = ${t} €. Comme ${pctD >= pctS ? 'la demande est plus rigide (moins élastique) que l’offre' : 'l’offre est plus rigide (moins élastique) que la demande'}, ${pctD >= pctS ? 'les consommateurs' : 'les producteurs'} supportent la majorité de la charge fiscale (${Math.max(pctD, pctS)} %). Notez que l'équilibre final est identique que la taxe soit levée sur les offreurs ou les demandeurs.`;
+      }
+      document.getElementById('incidence-dynamic-caption').innerHTML = caption;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. SIMULATEUR THÈME 2 : TRIANGLE D'HARBERGER
+    // -------------------------------------------------------------------------
+    function doubleHarbergerTax() {
+      const s = document.getElementById('slider-t2-tax');
+      const current = parseFloat(s.value);
+      const next = Math.min(40, current * 2);
+      s.value = next;
+      updateHarbergerSim(current * 2 <= 40);
+    }
+
+    function resetHarbergerTax() {
+      document.getElementById('slider-t2-tax').value = 15;
+      updateHarbergerSim(false);
+    }
+
+    function updateHarbergerSim(showQuadBadge = false) {
+      const t = parseFloat(document.getElementById('slider-t2-tax').value);
+      const ed = parseFloat(document.getElementById('slider-t2-ed').value);
+      const es = parseFloat(document.getElementById('slider-t2-es').value);
+
+      document.getElementById('val-t2-tax').textContent = `${t} €`;
+      document.getElementById('val-t2-ed').textContent = ed.toFixed(1);
+      document.getElementById('val-t2-es').textContent = es.toFixed(1);
+
+      const badge = document.getElementById('h-quad-badge');
+      if (showQuadBadge) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+
+      const Q0 = 50, P0 = 50;
+      const b = 1 / ed;
+      const d = 1 / es;
+
+      const shareD = es / (ed + es);
+      const dPd = t * shareD;
+      const dPs = t * (1 - shareD);
+      const P1d = P0 + dPd;
+      const P1s = P0 - dPs;
+      const Q1 = Math.max(2, Q0 - (dPd / b));
+      const dQ = Q0 - Q1;
+
+      // Aires des surplus
+      const areaB = dPd * Q1;
+      const areaC = 0.5 * dPd * dQ;
+      const areaD = dPs * Q1;
+      const areaE = 0.5 * dPs * dQ;
+      const dwl = areaC + areaE;
+
+      document.getElementById('h-dsc').textContent = `-${(areaB + areaC).toFixed(1)} €`;
+      document.getElementById('h-dsp').textContent = `-${(areaD + areaE).toFixed(1)} €`;
+      document.getElementById('h-rev').textContent = `+${(areaB + areaD).toFixed(1)} €`;
+      document.getElementById('h-dwl').textContent = `${dwl.toFixed(2)} €`;
+
+      // SVG
+      let svg = buildBaseAxes('Quantités (Q)', 'Prix (P)');
+
+      // Zone B (Recettes prélevées sur surplus consommateur)
+      svg += `<rect x="${mapX(0)}" y="${mapY(P1d)}" width="${mapX(Q1) - mapX(0)}" height="${mapY(P0) - mapY(P1d)}" fill="#dbeafe" />`;
+      // Zone D (Recettes prélevées sur surplus producteur)
+      svg += `<rect x="${mapX(0)}" y="${mapY(P0)}" width="${mapX(Q1) - mapX(0)}" height="${mapY(P1s) - mapY(P0)}" fill="#d1fae5" />`;
+
+      // Triangle d'Harberger (C + E)
+      svg += `<polygon points="${mapX(Q1)},${mapY(P1d)} ${mapX(Q0)},${mapY(P0)} ${mapX(Q1)},${mapY(P1s)}" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" />`;
+      svg += `<polygon points="${mapX(Q1)},${mapY(P1d)} ${mapX(Q0)},${mapY(P0)} ${mapX(Q1)},${mapY(P1s)}" fill="url(#hatch-dwl)" opacity="0.5" />`;
+
+      // Courbes D et S
+      const qD1 = Math.max(0, Q0 - (95 - P0) / b);
+      const qD2 = Math.min(98, Q0 + (P0 - 5) / b);
+      svg += `<line x1="${mapX(qD1)}" y1="${mapY(P0 - b*(qD1-Q0))}" x2="${mapX(qD2)}" y2="${mapY(P0 - b*(qD2-Q0))}" stroke="#2563eb" stroke-width="3" />`;
+      svg += `<text x="${mapX(qD2) - 10}" y="${mapY(P0 - b*(qD2-Q0)) - 8}" font-size="12" font-weight="700" fill="#2563eb">D</text>`;
+
+      const qS1 = Math.max(0, Q0 - (P0 - 5) / d);
+      const qS2 = Math.min(98, Q0 + (95 - P0) / d);
+      svg += `<line x1="${mapX(qS1)}" y1="${mapY(P0 + d*(qS1-Q0))}" x2="${mapX(qS2)}" y2="${mapY(P0 + d*(qS2-Q0))}" stroke="#059669" stroke-width="3" />`;
+      svg += `<text x="${mapX(qS2) - 10}" y="${mapY(P0 + d*(qS2-Q0)) - 8}" font-size="12" font-weight="700" fill="#059669">S</text>`;
+
+      // Lignes pointillées et lettres B, C, D, E
+      svg += `<line x1="${mapX(0)}" y1="${mapY(P0)}" x2="${mapX(Q0)}" y2="${mapY(P0)}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+      svg += `<line x1="${mapX(0)}" y1="${mapY(P1d)}" x2="${mapX(Q1)}" y2="${mapY(P1d)}" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      svg += `<line x1="${mapX(0)}" y1="${mapY(P1s)}" x2="${mapX(Q1)}" y2="${mapY(P1s)}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      svg += `<line x1="${mapX(Q1)}" y1="${mapY(0)}" x2="${mapX(Q1)}" y2="${mapY(P1d)}" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      svg += `<line x1="${mapX(Q0)}" y1="${mapY(0)}" x2="${mapX(Q0)}" y2="${mapY(P0)}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+
+      // Étiquettes zones B, D, C, E
+      if (Q1 > 10 && dPd > 3) svg += `<text x="${mapX(Q1/2)}" y="${mapY((P0+P1d)/2)+4}" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle">B</text>`;
+      if (Q1 > 10 && dPs > 3) svg += `<text x="${mapX(Q1/2)}" y="${mapY((P0+P1s)/2)+4}" font-size="12" font-weight="800" fill="#065f46" text-anchor="middle">D</text>`;
+      if (dQ > 4 && dPd > 4) svg += `<text x="${mapX(Q1 + dQ*0.32)}" y="${mapY(P0 + dPd*0.32)+4}" font-size="11" font-weight="800" fill="#be123c" text-anchor="middle">C</text>`;
+      if (dQ > 4 && dPs > 4) svg += `<text x="${mapX(Q1 + dQ*0.32)}" y="${mapY(P0 - dPs*0.32)+4}" font-size="11" font-weight="800" fill="#be123c" text-anchor="middle">E</text>`;
+
+      // Annotation Triangle d'Harberger
+      svg += `<text x="${mapX(Q0) + 12}" y="${mapY(P0) + 4}" font-size="11" font-weight="700" fill="#be123c">← Triangle d'Harberger L (C+E)</text>`;
+
+      // Axes labels
+      svg += `<text x="${mapX(0)-8}" y="${mapY(P1d)+3}" font-size="11" font-weight="700" fill="#2563eb" text-anchor="end">P₁ᵈ</text>`;
+      svg += `<text x="${mapX(0)-8}" y="${mapY(P0)+4}" font-size="11" font-weight="600" fill="#475569" text-anchor="end">P₀</text>`;
+      svg += `<text x="${mapX(0)-8}" y="${mapY(P1s)+5}" font-size="11" font-weight="700" fill="#059669" text-anchor="end">P₁ˢ</text>`;
+      svg += `<text x="${mapX(Q1)}" y="${mapY(0)+16}" font-size="11" font-weight="700" fill="#4f46e5" text-anchor="middle">Q₁</text>`;
+      svg += `<text x="${mapX(Q0)}" y="${mapY(0)+16}" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">Q₀</text>`;
+
+      document.getElementById('svg-harberger').innerHTML = svg;
+    }
+
+    // Démonstration pas-à-pas Harberger
+    function toggleStep(n) {
+      const body = document.getElementById('step-body-' + n);
+      const badge = document.getElementById('step-badge-' + n);
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        badge.textContent = 'Affiché';
+      } else {
+        body.classList.add('hidden');
+        badge.textContent = 'Cliquer pour révéler';
+      }
+    }
+    function revealAllSteps() {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('step-body-' + i).classList.remove('hidden');
+        document.getElementById('step-badge-' + i).textContent = 'Affiché';
+      }
+    }
+    function resetSteps() {
+      for (let i = 2; i <= 5; i++) {
+        document.getElementById('step-body-' + i).classList.add('hidden');
+        document.getElementById('step-badge-' + i).textContent = 'Cliquer pour révéler';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. SIMULATEUR THÈME 3 : COURBE DE LAFFER
+    // -------------------------------------------------------------------------
+    function setLafferPreset(eps, rate) {
+      document.getElementById('slider-t3-eps').value = eps;
+      document.getElementById('slider-t3-rate').value = rate;
+      updateLafferSim();
+    }
+
+    function updateLafferSim() {
+      const eps = parseFloat(document.getElementById('slider-t3-eps').value);
+      const ratePct = parseFloat(document.getElementById('slider-t3-rate').value);
+      const t = ratePct / 100;
+
+      document.getElementById('val-t3-eps').textContent = eps.toFixed(1);
+      document.getElementById('val-t3-rate').textContent = `${ratePct} %`;
+
+      const B0 = 100;
+      const tStar = 1 / (2 * eps);
+      const tStarPct = Math.min(100, tStar * 100);
+      const base = Math.max(0, B0 * (1 - eps * t));
+      const rev = t * base;
+
+      document.getElementById('laffer-tstar').textContent = `${tStarPct.toFixed(1)} %`;
+      document.getElementById('laffer-base').textContent = base.toFixed(1);
+      document.getElementById('laffer-rev').textContent = rev.toFixed(2);
+
+      const zoneBox = document.getElementById('laffer-zone-box');
+      const zoneTitle = document.getElementById('laffer-zone-title');
+      const zoneDesc = document.getElementById('laffer-zone-desc');
+
+      if (Math.abs(t - tStar) < 0.015) {
+        zoneBox.className = 'p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950';
+        zoneTitle.textContent = `Sommet de Laffer atteint (t ≈ t* = ${tStarPct.toFixed(0)}%)`;
+        zoneDesc.textContent = `Les recettes fiscales sont maximisées. Au-delà de ce seuil, toute hausse du taux réduira les recettes de l'État.`;
+      } else if (t < tStar) {
+        zoneBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950';
+        zoneTitle.textContent = `Zone Admissible (t < t*)`;
+        zoneDesc.textContent = `L'effet taux domine l'effet assiette : une hausse du taux d'imposition augmente encore les recettes publiques.`;
+      } else {
+        zoneBox.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950';
+        zoneTitle.textContent = `Zone Prohibitive (t > t*) — « Trop d'impôt tue l'impôt »`;
+        zoneDesc.textContent = `L'effet contraction de l'assiette domine l'effet taux : baisser le taux d'imposition permettrait d'augmenter les recettes !`;
+      }
+
+      // Dessin SVG Laffer (X: taux 0..100%, Y: Recette R(t) échelle max = 30 -> mapped to 100)
+      const mapYRev = r => M.bottom - (Math.min(30, Math.max(0, r)) / 30) * M.h;
+      let svg = buildBaseAxes("Taux d'imposition t (%)", "Recettes fiscales R(t)");
+
+      // Fond Zone Admissible vs Prohibitive pour la courbe active
+      const xStar = mapX(tStarPct);
+      svg += `<rect x="${M.left}" y="${M.top}" width="${Math.max(0, xStar - M.left)}" height="${M.h}" fill="#ecfdf5" opacity="0.55" />`;
+      svg += `<rect x="${xStar}" y="${M.top}" width="${Math.max(0, M.right - xStar)}" height="${M.h}" fill="#fff1f2" opacity="0.55" />`;
+
+      // Courbes de référence du cours en gris léger (ε=1 et ε=2)
+      const buildLafferPath = (eVal) => {
+        let pts = [];
+        for (let pct = 0; pct <= 100; pct += 1) {
+          const tau = pct / 100;
+          const rVal = Math.max(0, B0 * tau * (1 - eVal * tau));
+          pts.push(`${mapX(pct)},${mapYRev(rVal)}`);
+        }
+        return pts.join(' ');
+      };
+
+      svg += `<polyline fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,5" points="${buildLafferPath(1.0)}" />`;
+      svg += `<text x="${mapX(50)}" y="${mapYRev(25) - 8}" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="middle">Réf. ε=1 (t*=50%)</text>`;
+
+      svg += `<polyline fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3,3" points="${buildLafferPath(2.0)}" />`;
+      svg += `<text x="${mapX(25)}" y="${mapYRev(12.5) - 8}" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="middle">Réf. ε=2 (t*=25%)</text>`;
+
+      // Courbe active sélectionnée
+      svg += `<polyline fill="none" stroke="#d97706" stroke-width="3.5" points="${buildLafferPath(eps)}" />`;
+
+      // Ligne verticale du sommet t*
+      const rMax = B0 * tStar * (1 - eps * tStar);
+      if (tStarPct <= 100) {
+        svg += `<line x1="${xStar}" y1="${mapYRev(0)}" x2="${xStar}" y2="${mapYRev(rMax)}" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4,4" />`;
+        svg += `<circle cx="${xStar}" cy="${mapYRev(rMax)}" r="5" fill="#4f46e5" />`;
+        svg += `<text x="${xStar}" y="${mapY(0) + 16}" font-size="11" font-weight="800" fill="#4f46e5" text-anchor="middle">t*=${tStarPct.toFixed(0)}%</text>`;
+      }
+
+      // Point courant (t, R(t))
+      svg += `<line x1="${mapX(ratePct)}" y1="${mapYRev(0)}" x2="${mapX(ratePct)}" y2="${mapYRev(rev)}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,3" />`;
+      svg += `<line x1="${M.left}" y1="${mapYRev(rev)}" x2="${mapX(ratePct)}" y2="${mapYRev(rev)}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,3" />`;
+      svg += `<circle cx="${mapX(ratePct)}" cy="${mapYRev(rev)}" r="6" fill="#e11d48" stroke="#fff" stroke-width="2" />`;
+      svg += `<text x="${mapX(ratePct) + 8}" y="${mapYRev(rev) - 8}" font-size="11" font-weight="700" fill="#0f172a">R(${ratePct}%) = ${rev.toFixed(1)}</text>`;
+
+      // Annotations des zones
+      svg += `<text x="${(M.left + xStar)/2}" y="${M.top + 18}" font-size="11" font-weight="700" fill="#047857" text-anchor="middle">Zone Admissible</text>`;
+      if (M.right - xStar > 80) {
+        svg += `<text x="${(xStar + M.right)/2}" y="${M.top + 18}" font-size="11" font-weight="700" fill="#be123c" text-anchor="middle">Zone Prohibitive</text>`;
+      }
+
+      svg += `<text x="${mapX(100)}" y="${mapY(0) + 16}" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">100%</text>`;
+
+      document.getElementById('svg-laffer').innerHTML = svg;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. SIMULATEUR THÈME 4 : FISCALITÉ CORRECTIVE (PIGOU)
+    // -------------------------------------------------------------------------
+    function setPigouOptimal() {
+      const ext = document.getElementById('slider-t4-ext').value;
+      document.getElementById('slider-t4-tax').value = ext;
+      updatePigouSim();
+    }
+
+    function setPigouAddiction() {
+      document.getElementById('slider-t4-ext').value = 25;
+      document.getElementById('slider-t4-tax').value = 25;
+      document.getElementById('slider-t4-ed').value = 0.2;
+      updatePigouSim();
+    }
+
+    function updatePigouSim() {
+      const ext = parseFloat(document.getElementById('slider-t4-ext').value);
+      const tax = parseFloat(document.getElementById('slider-t4-tax').value);
+      const ed = parseFloat(document.getElementById('slider-t4-ed').value);
+
+      document.getElementById('val-t4-ext').textContent = `${ext} €`;
+      document.getElementById('val-t4-tax').textContent = `${tax} €`;
+      document.getElementById('val-t4-ed').textContent = ed.toFixed(2);
+
+      // Équilibre spontané de marché (D = CmP) : Q_M = 60, P_M = 40
+      const QM = 60, PM = 40;
+      const b = 0.8 / ed; // Pente demande
+      const d = 0.6;      // Pente CmP
+
+      // D(Q) = PM - b*(Q - QM)
+      // CmP(Q) = PM + d*(Q - QM)
+      // CmS(Q) = CmP(Q) + ext
+      // Optimum social Q* : D(Q*) = CmS(Q*) => -(b+d)*(Q* - QM) = ext => Q* = QM - ext / (b+d)
+      const QStar = Math.max(5, QM - ext / (b + d));
+      const PStar = PM - b * (QStar - QM);
+      const CmP_at_QStar = PM + d * (QStar - QM);
+
+      // Quantité effective avec la taxe appliquée t : Q_tax = QM - tax / (b+d)
+      const QTax = Math.max(5, QM - tax / (b + d));
+      const PTax = PM - b * (QTax - QM);
+      const rev = tax * QTax;
+
+      document.getElementById('pigou-q-comp').textContent = `${QM} → ${QStar.toFixed(1)}`;
+      document.getElementById('pigou-q-actual').textContent = QTax.toFixed(1);
+      document.getElementById('pigou-rev').textContent = `${rev.toFixed(0)} €`;
+
+      const badge = document.getElementById('pigou-status-badge');
+      if (Math.abs(tax - ext) <= 1) {
+        badge.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-medium';
+        badge.textContent = `Optimum social atteint (t = CmE = ${ext} €) : l'externalité négative est intégralement internalisée en Q* !`;
+      } else if (tax < ext) {
+        badge.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 font-medium';
+        badge.textContent = `Taxe insuffisante (t < CmE) : il subsiste une surconsommation nuisible (Q = ${QTax.toFixed(1)} > Q* = ${QStar.toFixed(1)}).`;
+      } else {
+        badge.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 font-medium';
+        badge.textContent = `Taxe excessive (t > CmE) : la fiscalité contracte trop l'activité en dessous de l'optimum social (Q < Q*).`;
+      }
+
+      // Dessin SVG
+      let svg = buildBaseAxes('Quantités (Q)', 'Prix / Coûts');
+
+      // Triangle de perte sèche initiale liée à l'externalité (entre Q* et QM, entre CmS et D)
+      const CmS_at_QM = PM + ext;
+      svg += `<polygon points="${mapX(QStar)},${mapY(PStar)} ${mapX(QM)},${mapY(CmS_at_QM)} ${mapX(QM)},${mapY(PM)}" fill="#ffe4e6" opacity="0.85" />`;
+      if (Math.abs(tax - ext) <= 1) {
+        svg += `<polygon points="${mapX(QStar)},${mapY(PStar)} ${mapX(QM)},${mapY(CmS_at_QM)} ${mapX(QM)},${mapY(PM)}" fill="url(#hatch-gain)" opacity="0.55" />`;
+      }
+
+      // Courbe de Demande D
+      const qD1 = Math.max(0, QM - (95 - PM) / b);
+      const qD2 = Math.min(98, QM + (PM - 5) / b);
+      svg += `<line x1="${mapX(qD1)}" y1="${mapY(PM - b*(qD1-QM))}" x2="${mapX(qD2)}" y2="${mapY(PM - b*(qD2-QM))}" stroke="#2563eb" stroke-width="3" />`;
+      svg += `<text x="${mapX(qD2) - 10}" y="${mapY(PM - b*(qD2-QM)) - 8}" font-size="12" font-weight="700" fill="#2563eb">D (BmP = BmS)</text>`;
+
+      // Courbe Coût Marginal Privé CmP
+      const qS1 = Math.max(0, QM - (PM - 5) / d);
+      const qS2 = Math.min(95, QM + (90 - ext - PM) / d);
+      svg += `<line x1="${mapX(qS1)}" y1="${mapY(PM + d*(qS1-QM))}" x2="${mapX(qS2)}" y2="${mapY(PM + d*(qS2-QM))}" stroke="#64748b" stroke-width="3" />`;
+      svg += `<text x="${mapX(qS2) + 5}" y="${mapY(PM + d*(qS2-QM)) + 4}" font-size="11" font-weight="700" fill="#475569">CmP</text>`;
+
+      // Courbe Coût Marginal Social CmS = CmP + CmE
+      svg += `<line x1="${mapX(qS1)}" y1="${mapY(PM + d*(qS1-QM) + ext)}" x2="${mapX(qS2)}" y2="${mapY(PM + d*(qS2-QM) + ext)}" stroke="#e11d48" stroke-width="3" />`;
+      svg += `<text x="${mapX(qS2) + 5}" y="${mapY(PM + d*(qS2-QM) + ext) + 4}" font-size="11" font-weight="700" fill="#e11d48">CmS = CmP + CmE</text>`;
+
+      // Courbe CmP + t (si différente de CmS)
+      if (tax > 0 && Math.abs(tax - ext) > 1) {
+        svg += `<line x1="${mapX(qS1)}" y1="${mapY(PM + d*(qS1-QM) + tax)}" x2="${mapX(qS2)}" y2="${mapY(PM + d*(qS2-QM) + tax)}" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,4" />`;
+        svg += `<text x="${mapX(qS2) + 5}" y="${mapY(PM + d*(qS2-QM) + tax) + 4}" font-size="11" font-weight="700" fill="#059669">CmP + t</text>`;
+      }
+
+      // Point Équilibre de Marché (QM, PM)
+      svg += `<line x1="${mapX(QM)}" y1="${mapY(0)}" x2="${mapX(QM)}" y2="${mapY(PM)}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" />`;
+      svg += `<line x1="${mapX(0)}" y1="${mapY(PM)}" x2="${mapX(QM)}" y2="${mapY(PM)}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" />`;
+      svg += `<circle cx="${mapX(QM)}" cy="${mapY(PM)}" r="5" fill="#475569" />`;
+      svg += `<text x="${mapX(QM) + 8}" y="${mapY(PM) + 12}" font-size="11" font-weight="700" fill="#334155">E_marché</text>`;
+      svg += `<text x="${mapX(QM)}" y="${mapY(0) + 16}" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">Q_M</text>`;
+      svg += `<text x="${mapX(0) - 8}" y="${mapY(PM) + 4}" font-size="11" font-weight="600" fill="#475569" text-anchor="end">P_M</text>`;
+
+      // Point Optimum Social (Q*, P*)
+      svg += `<line x1="${mapX(QStar)}" y1="${mapY(0)}" x2="${mapX(QStar)}" y2="${mapY(PStar)}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" />`;
+      svg += `<line x1="${mapX(0)}" y1="${mapY(PStar)}" x2="${mapX(QStar)}" y2="${mapY(PStar)}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" />`;
+      svg += `<circle cx="${mapX(QStar)}" cy="${mapY(PStar)}" r="5.5" fill="#059669" />`;
+      svg += `<text x="${mapX(QStar) - 10}" y="${mapY(PStar) - 10}" font-size="11" font-weight="800" fill="#047857" text-anchor="end">Optimum Social</text>`;
+      svg += `<text x="${mapX(QStar)}" y="${mapY(0) + 16}" font-size="11" font-weight="800" fill="#059669" text-anchor="middle">Q*</text>`;
+      svg += `<text x="${mapX(0) - 8}" y="${mapY(PStar) + 4}" font-size="11" font-weight="700" fill="#059669" text-anchor="end">P*</text>`;
+
+      // Flèche verticale t_pigou = CmE(Q*)
+      svg += `<line x1="${mapX(QStar)}" y1="${mapY(CmP_at_QStar)}" x2="${mapX(QStar)}" y2="${mapY(PStar)}" stroke="#047857" stroke-width="3.5" />`;
+      svg += `<text x="${mapX(QStar) - 6}" y="${mapY((PStar + CmP_at_QStar)/2) + 4}" font-size="11" font-weight="800" fill="#047857" text-anchor="end">t_pigou</text>`;
+
+      document.getElementById('svg-pigou').innerHTML = svg;
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. EXAMEN BLANC (4 QUESTIONS) & QUIZ (10 QUESTIONS)
+    // -------------------------------------------------------------------------
+    function switchExamSubtab(sub) {
+      const mockDiv = document.getElementById('exam-subtab-mock');
+      const quizDiv = document.getElementById('exam-subtab-quiz');
+      const btnMock = document.getElementById('subtab-btn-mock');
+      const btnQuiz = document.getElementById('subtab-btn-quiz');
+
+      if (sub === 'mock') {
+        mockDiv.classList.remove('hidden');
+        quizDiv.classList.add('hidden');
+        btnMock.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition';
+        btnQuiz.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+      } else {
+        mockDiv.classList.add('hidden');
+        quizDiv.classList.remove('hidden');
+        btnQuiz.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition';
+        btnMock.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+      }
+      renderMath();
+    }
+
+    const mockQuestions = [
+      {
+        num: 'Question 1 (15 min) — Incidence fiscale & Droits de douane',
+        prompt: "Distinguez l'incidence légale de l'incidence économique. À l'aide d'un graphique soigneusement légendé, analysez l'effet de l'instauration d'un droit de douane unitaire $t$ sur un bien importé dans une petite économie ouverte. Qui supporte réellement la charge de ce prélèvement ?",
+        correction: `
+          <p class="mb-2"><strong>1. Distinction conceptuelle :</strong> L'<em>incidence légale</em> désigne l'agent désigné par la loi pour verser matériellement l'impôt à l'administration fiscale (ici l'importateur en douane). L'<em>incidence économique</em> désigne l'agent qui supporte réellement le coût financier de la taxe après ajustement des prix de marché. Selon le théorème d'invariance, la répartition économique est indépendante du redevable légal et dépend uniquement des élasticités-prix relatives.</p>
+          <p class="mb-2"><strong>2. Mécanisme dans une petite économie ouverte :</strong> Par définition, une petite économie ouverte est preneuse de prix sur le marché mondial ($P_w$). L'offre étrangère est donc <strong>parfaitement élastique</strong> ($\epsilon^s = \infty$, courbe d'offre horizontale au niveau $P_w$).</p>
+          <p><strong>3. Graphique & Conclusion :</strong> Sur un repère $(Q, P)$, la demande domestique $D$ est décroissante et l'offre étrangère initiale est une droite horizontale à $P_w$. L'introduction du droit de douane $t$ déplace l'offre étrangère parallèlement vers le haut à $P_w + t$. La quantité consommée recule de $Q_0$ à $Q_1$. Les producteurs étrangers continuant de percevoir leur prix net $P_w$, le prix intérieur augmente exactement de $t$. <strong>Le consommateur domestique supporte 100 % de la charge fiscale</strong> : ce droit de douane s'assimile intégralement à une taxe sur la consommation.</p>
+        `
+      },
+      {
+        num: 'Question 2 (15 min) — Perte sociale & Règle de Ramsey',
+        prompt: "Rappelez l'expression algébrique de la perte sociale (triangle d'Harberger) induite par une taxe unitaire $t$. Expliquez ses deux enseignements majeurs en matière de politique fiscale, puis discutez la limite sociale de la Règle de Ramsey (1927).",
+        correction: `
+          <p class="mb-2"><strong>1. Formule d'Harberger :</strong> La perte sèche d'efficacité (aire $C+E$ non récupérée ni par les agents privés ni par l'État) s'écrit : $L = \\frac{1}{2} t^2 \\left(\\frac{\\epsilon^d \\cdot \\epsilon^s}{\\epsilon^d + \\epsilon^s}\\right) \\frac{Q_0}{P_0}$.</p>
+          <p class="mb-2"><strong>2. Deux enseignements de politique fiscale :</strong> (a) <em>Croissance quadratique ($t^2$) :</em> Doubler un taux d'imposition multiplie la perte sociale par 4. Il est donc économiquement préférable de lever une batterie de petits impôts à taux faibles sur une assiette large plutôt qu'un impôt unique à taux élevé. (b) <em>Rôle des élasticités :</em> Plus l'offre et la demande sont réactives, plus la perte sèche est élevée.</p>
+          <p><strong>3. Règle de Ramsey et critique d'équité :</strong> Pour minimiser la perte sèche globale sous contrainte de recettes données, Ramsey (1927) établit que les taux d'imposition doivent être inversement proportionnels aux élasticités-prix compensées. Cela conduit à taxer très lourdement les biens de première nécessité (pain, énergie, travail peu qualifié) dont la demande est rigide. Cette règle est optimale du point de vue de l'<em>efficacité</em>, mais profondément régressive et contraire à l'<em>équité verticale</em>.</p>
+        `
+      },
+      {
+        num: 'Question 3 (15 min) — Courbe de Laffer & Mobilité des bases fiscales',
+        prompt: "Représentez graphiquement la courbe de Laffer pour deux bases fiscales d'élasticités différentes ($\\epsilon = 1$ et $\\epsilon = 2$). Après avoir démontré le taux optimal $t^*$, expliquez pourquoi la mondialisation financière contraint les États dans la taxation du capital.",
+        correction: `
+          <p class="mb-2"><strong>1. Dérivation de $t^*$ :</strong> Avec une recette $R(t) = t \\cdot B(t)$ et une base réactive $B(t) = B_0(1 - \\epsilon t)$, on a $R(t) = B_0(t - \\epsilon t^2)$. L'annulation de la dérivée $R'(t) = B_0(1 - 2\\epsilon t) = 0$ donne $t^* = \\frac{1}{2\\epsilon}$.</p>
+          <p class="mb-2"><strong>2. Graphique légendé :</strong> En abscisse le taux $t \\in [0\\%, 100\\%]$, en ordonnée les recettes $R(t)$. On trace deux courbes en cloche partant de $(0,0)$ : la première culmine à $t^* = 50\\%$ ($\\epsilon = 1$), la seconde, plus basse et décalée à gauche, culmine à $t^* = 25\\%$ ($\\epsilon = 2$). À gauche de $t^*$ se situe la <em>zone admissible</em> (l'effet taux domine), à droite la <em>zone prohibitive</em> (l'effet contraction de l'assiette domine).</p>
+          <p><strong>3. Implication sur la fiscalité du capital :</strong> L'ouverture des frontières et la mobilité internationale des capitaux augmentent fortement l'élasticité $\\epsilon$ de cette assiette (risque d'exil fiscal ou de délocalisation des profits). Le sommet de Laffer $t^*$ s'abaisse donc fortement : au-delà d'un seuil modéré, toute hausse de taux détruit l'assiette et réduit les recettes publiques.</p>
+        `
+      },
+      {
+        num: 'Question 4 (15 min) — Taxes pigouviennes & Fiscalité comportementale',
+        prompt: "À l'aide d'un graphique légendé, montrez comment une taxe pigouvienne permet de corriger une externalité négative de consommation (type tabac ou carburants). Quelles sont les principales difficultés pratiques rencontrées par l'État lors de sa mise en œuvre ?",
+        correction: `
+          <p class="mb-2"><strong>1. Mécanisme et graphique :</strong> En présence d'une externalité négative, le marché spontané égalise la demande $D$ au coût marginal privé $Cm_P$, conduisant à une surconsommation $Q_M > Q^*$. L'optimum social $Q^*$ exige d'égaliser $D$ au coût marginal social $Cm_S = Cm_P + Cm_E$. Contrairement à la TVA (neutre), la taxe pigouvienne (droit d'accise) est volontairement distorsive : fixée à $t^{pigou} = Cm_E(Q^*)$, elle déplace $Cm_P$ vers $Cm_S$ et ramène la consommation de $Q_M$ à $Q^*$, supprimant le triangle de perte sociale lié à l'externalité.</p>
+          <p><strong>2. Quatre difficultés de mise en œuvre :</strong> (1) <em>Problème d'information :</em> difficulté à évaluer monétairement le coût exact du dommage social ; (2) <em>Inélasticité de la demande (addictions) :</em> sur le tabac ou l'alcool, la demande rigide génère de fortes recettes mais réduit peu les volumes consommés ; (3) <em>Régressivité sociale :</em> ces taxes pèsent plus lourdement en proportion sur le revenu des ménages modestes ; (4) <em>Contournement :</em> achats transfrontaliers et contrebande.</p>
+        `
+      }
+    ];
+
+    function renderMockQuestions() {
+      const container = document.getElementById('mock-questions-container');
+      container.innerHTML = '';
+      mockQuestions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-bold">${q.num}</span>
+          </div>
+          <p class="text-sm font-medium text-slate-900 leading-relaxed">${q.prompt}</p>
+          <div class="pt-2">
+            <button onclick="toggleMockCorrection(${idx})" id="mock-btn-${idx}" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              Afficher le corrigé type d'examen
+            </button>
+          </div>
+          <div id="mock-corr-${idx}" class="hidden mt-3 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+            ${q.correction}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleMockCorrection(idx) {
+      const box = document.getElementById('mock-corr-' + idx);
+      const btn = document.getElementById('mock-btn-' + idx);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        btn.textContent = 'Masquer le corrigé';
+        renderMath();
+      } else {
+        box.classList.add('hidden');
+        btn.textContent = 'Afficher le corrigé type d’examen';
+      }
+    }
+
+    // Quiz de 10 questions pièges
+    const quizData = [
+      {
+        q: "1. Si la loi décide que la TVA ou une taxe unitaire est désormais versée par le consommateur plutôt que par le commerçant, que se passe-t-il sur le marché ?",
+        options: [
+          "Le consommateur paiera une part plus importante de l'impôt.",
+          "L'équilibre économique (P₁ᵈ, P₁ˢ, Q₁) et la répartition réelle de la charge restent strictement identiques.",
+          "La perte sociale d'Harberger diminue de moitié."
+        ],
+        answer: 1,
+        explanation: "C'est le théorème d'invariance : l'incidence économique est totalement indépendante de l'incidence légale. Seules les élasticités déterminent qui supporte la charge."
+      },
+      {
+        q: "2. Dans une petite économie ouverte, un droit de douane unitaire t est instauré sur les importations. Quelle part de la taxe est supportée par le consommateur domestique ?",
+        options: [
+          "50 %, partagée équitablement avec les exportateurs étrangers.",
+          "0 %, car les producteurs étrangers baissent leurs prix pour garder leurs parts de marché.",
+          "100 %, car l'offre étrangère est parfaitement élastique au prix mondial Pw."
+        ],
+        answer: 2,
+        explanation: "Dans une petite économie ouverte, l'offre étrangère est horizontale (εˢ → ∞) au prix mondial Pw. Le prix intérieur monte à Pw + t : le tarif s'assimile à 100 % à une taxe sur la consommation."
+      },
+      {
+        q: "3. D'après la formule d'Harberger, si l'État multiplie le taux d'une taxe unitaire par 3 (t → 3t), par combien est multipliée la perte sèche d'efficacité ?",
+        options: [
+          "Par 3 (proportionnellement au taux).",
+          "Par 9 (en raison de l'effet quadratique en t²).",
+          "Par 1,5 (selon la moyenne des élasticités)."
+        ],
+        answer: 1,
+        explanation: "La perte sociale L est proportionnelle au carré du taux de taxe (t²). Tripler le taux (3²) multiplie donc la perte sociale par 9."
+      },
+      {
+        q: "4. Quelle est la principale critique adressée à la Règle de Ramsey (1927) ?",
+        options: [
+          "Elle génère une perte sèche maximale sur tous les marchés.",
+          "Elle recommande de taxer fortement les biens de première nécessité (demande rigide), ce qui est socialement régressif et inéquitable.",
+          "Elle ne s'applique qu'aux impôts directs sur le revenu."
+        ],
+        answer: 1,
+        explanation: "Ramsey minimise la perte sèche en taxant inversement aux élasticités-prix compensées : les biens essentiels (demande inélastique) sont lourdement taxés, sacrifiant l'équité au profit de l'efficacité pure."
+      },
+      {
+        q: "5. Sur la courbe de Laffer avec B(t) = B₀(1 - ε·t), quel est le taux d'imposition optimal t* si l'élasticité de l'assiette vaut ε = 2 ?",
+        options: [
+          "t* = 50 %",
+          "t* = 25 %",
+          "t* = 75 %"
+        ],
+        answer: 1,
+        explanation: "t* = 1 / (2ε). Pour ε = 2, t* = 1 / (2 × 2) = 1/4 = 25 %. (Pour ε = 1, t* = 50 %)."
+      },
+      {
+        q: "6. Que signifie se situer dans la « zone prohibitive » de la courbe de Laffer (t > t*) ?",
+        options: [
+          "L'effet taux domine l'effet assiette.",
+          "Une baisse du taux d'imposition permet d'augmenter les recettes fiscales de l'État.",
+          "Les recettes fiscales sont nulles dès que t dépasse t*."
+        ],
+        answer: 1,
+        explanation: "Dans la zone prohibitive (à droite du sommet t*), la contraction de la base imposable l'emporte sur la hausse du taux : baisser l'impôt stimule suffisamment l'assiette pour accroître les recettes."
+      },
+      {
+        q: "7. Quelle différence fondamentale distingue la TVA des droits d'accises dans la théorie fiscale ?",
+        options: [
+          "La TVA vise la neutralité économique (assiette large), tandis que les accises sont volontairement distorsives (ciblage étroit).",
+          "La TVA est un impôt direct alors que les accises sont indirectes.",
+          "Les accises sont toujours progressives selon le revenu du ménage."
+        ],
+        answer: 0,
+        explanation: "La TVA cherche à lever des recettes sans modifier les prix relatifs. Les droits d'accises (tabac, alcool, carburants) modifient délibérément les prix relatifs pour corriger des externalités négatives."
+      },
+      {
+        q: "8. À quel niveau exact doit être fixée une taxe pigouvienne unitaire t_pigou pour restaurer l'optimum social ?",
+        options: [
+          "Au niveau du coût marginal privé évalué à l'équilibre de marché CmP(QM).",
+          "Au niveau du coût marginal externe évalué à l'optimum social CmE(Q*).",
+          "Au niveau de la moitié du prix de marché PM / 2."
+        ],
+        answer: 1,
+        explanation: "t_pigou = CmE(Q*). Ainsi, le coût marginal privé augmenté de la taxe (CmP + t) croise la courbe de demande exactement à la quantité socialement optimale Q*."
+      },
+      {
+        q: "9. Pourquoi une taxe pigouvienne sur le tabac génère-t-elle souvent beaucoup de recettes tout en réduisant peu la consommation à court terme ?",
+        options: [
+          "Parce que l'offre de tabac est parfaitement inélastique.",
+          "Parce que le phénomène d'addiction rend la demande très inélastique au prix (εᵈ proche de 0).",
+          "Parce que le tabac est exonéré de TVA."
+        ],
+        answer: 1,
+        explanation: "Lorsque la demande est très rigide (addiction), l'ajustement par les quantités (Q₀ - Q₁) est très faible et l'essentiel de la hausse de taxe se répercute dans le prix TTC, maximisant les recettes fiscales."
+      },
+      {
+        q: "10. Sur le graphique de perte sociale (Harberger), quelle aire correspond aux recettes fiscales collectées par l'État ?",
+        options: [
+          "Le triangle (C + E) pointant vers l'équilibre initial E₀.",
+          "Le rectangle (B + D) délimité par (P₁ᵈ - P₁ˢ) en hauteur et Q₁ en largeur.",
+          "L'intégralité de l'aire sous la courbe de demande jusqu'à Q₀."
+        ],
+        answer: 1,
+        explanation: "L'État perçoit t = (P₁ᵈ - P₁ˢ) sur chaque unité encore échangée Q₁, soit le rectangle d'aire t × Q₁ = B + D. Le triangle C + E est la perte sèche."
+      }
+    ];
+
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+      let score = 0;
+
+      quizData.forEach((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        if (chosen === item.answer) score++;
+
+        const block = document.createElement('div');
+        block.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3';
+        
+        let optionsHtml = item.options.map((opt, oIdx) => {
+          let cls = 'w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-center justify-between ';
+          if (chosen === undefined) {
+            cls += 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+          } else if (oIdx === item.answer) {
+            cls += 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold';
+          } else if (oIdx === chosen) {
+            cls += 'bg-rose-50 border-rose-400 text-rose-950';
+          } else {
+            cls += 'bg-white border-slate-200 text-slate-400 opacity-70';
+          }
+
+          return `<button onclick="answerQuiz(${qIdx}, ${oIdx})" class="${cls}" ${chosen !== undefined ? 'disabled' : ''}>
+            <span>${opt}</span>
+            ${chosen !== undefined && oIdx === item.answer ? '<span class="text-emerald-600 font-bold ml-2">✓</span>' : ''}
+            ${chosen === oIdx && oIdx !== item.answer ? '<span class="text-rose-600 font-bold ml-2">✗</span>' : ''}
+          </button>`;
+        }).join('');
+
+        block.innerHTML = `
+          <div class="font-bold text-slate-900 text-sm">${item.q}</div>
+          <div class="space-y-2">${optionsHtml}</div>
+          ${chosen !== undefined ? `
+            <div class="p-3 rounded-xl text-xs leading-relaxed ${chosen === item.answer ? 'bg-emerald-100/70 text-emerald-950' : 'bg-amber-50 border border-amber-200 text-amber-950'}">
+              <strong>Explication :</strong> ${item.explanation}
+            </div>
+          ` : ''}
+        `;
+        container.appendChild(block);
+      });
+
+      document.getElementById('quiz-score-display').textContent = `${score} / ${quizData.length}`;
+      renderMath();
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      renderQuiz();
+    }
+
+    // -------------------------------------------------------------------------
+    // INITIALISATION GLOBALE AU CHARGEMENT
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChecklist();
+      updateIncidenceSim();
+      updateHarbergerSim();
+      updateLafferSim();
+      updatePigouSim();
+      renderMockQuestions();
+      renderQuiz();
+      setTimeout(renderMath, 150);
+    });
+  </script>
+</body>
+</html>
